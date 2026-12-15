@@ -24,4 +24,13 @@ public class LookupsController(ILookupRepository repository) : ControllerBase
     [HttpGet("course-groups")]
     public Task<IEnumerable<CourseGroupLookup>> GetCourseGroups(CancellationToken ct) =>
         repository.GetCourseGroupsAsync(ct);
+
+    [HttpGet("training-centers")]
+    public Task<IEnumerable<TrainingCenterLookup>> GetTrainingCenters(CancellationToken ct) =>
+        repository.GetTrainingCentersAsync(ct);
+
+    /// <summary>Promotions whose PromoCode contains the keyword; at most 20, an exact match first.</summary>
+    [HttpGet("promotions")]
+    public Task<IEnumerable<PromotionLookup>> GetPromotions(string? keyword, CancellationToken ct) =>
+        repository.GetPromotionsAsync(keyword, ct);
 }

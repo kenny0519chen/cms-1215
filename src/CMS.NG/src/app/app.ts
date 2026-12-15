@@ -35,6 +35,13 @@ export class App {
         { label: '課程 Course', icon: 'pi pi-graduation-cap', route: '/courses' },
       ],
     },
+    {
+      label: '首頁 Home',
+      icon: 'pi pi-home',
+      items: [
+        { label: '上稿作業 FeaturedPromoItem', icon: 'pi pi-megaphone', route: '/featured-promo-items' },
+      ],
+    },
   ];
 
   protected readonly sidebarCollapsed = signal(false);

@@ -28,6 +28,16 @@ export interface CourseGroupLookup {
   description: string;
 }
 
+export interface TrainingCenterLookup {
+  pkid: number;
+  name: string;
+}
+
+export interface PromotionLookup {
+  pkid: number;
+  promoCode: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class LookupService {
   private readonly http = inject(HttpClient);
@@ -51,5 +61,14 @@ export class LookupService {
 
   getPartners(): Observable<PartnerLookup[]> {
     return this.http.get<PartnerLookup[]>(`${this.url}/partners`);
+  }
+
+  getTrainingCenters(): Observable<TrainingCenterLookup[]> {
+    return this.http.get<TrainingCenterLookup[]>(`${this.url}/training-centers`);
+  }
+
+  /** Promotions whose PromoCode contains the keyword; the API limits the number of results. */
+  findPromotions(keyword: string): Observable<PromotionLookup[]> {
+    return this.http.get<PromotionLookup[]>(`${this.url}/promotions`, { params: { keyword } });
   }
 }

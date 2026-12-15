@@ -1,0 +1,95 @@
+<header class="page-header">
+  <h1>上稿作業 FeaturedPromoItem <span class="subtitle">首頁每日的主打促銷</span></h1>
+</header>
+
+@if (centers().length) {
+  <p-tabs [value]="centerPkid()!" (valueChange)="selectCenter($event)" [scrollable]="true">
+    <p-tablist>
+      @for (center of centers(); track center.pkid) {
+        <p-tab [value]="center.pkid">{{ center.name }}</p-tab>
+      }
+    </p-tablist>
+  </p-tabs>
+
+  <div class="week">
+    <p-button icon="pi pi-angle-double-left" [text]="true" ariaLabel="上一週" (onClick)="changeWeek(-1)" />
+    <span class="week-label">{{ weekLabel() }}</span>
+    <p-button icon="pi pi-angle-double-right" [text]="true" ariaLabel="下一週" (onClick)="changeWeek(1)" />
+  </div>
+}
+
+@if (status() !== 'loaded') {
+  <p class="status">{{ status() === 'loading' ? '載入中…' : '沒有資料' }}</p>
+} @else {
+  @for (day of days(); track day.date) {
+    <section class="day">
+      <h2>{{ day.label }}</h2>
+      @for (row of day.rows; track row.slot) {
+        @let item = row.item;
+        <div class="slot">
+          <span class="slot-number">{{ row.slot }}</span>
+          @if (isEditing(day.date, row.slot)) {
+            <app-featured-promo-item-form
+              class="slot-form"
+              [content]="editing()!.content"
+              [saving]="busy()"
+              (submitted)="save($event)"
+              (cancelled)="editing.set(null)"
+            />
+          } @else {
+            <div class="slot-actions">
+              <button
+                pButton type="button" [text]="true" size="small" severity="secondary" title="下移" aria-label="下移"
+                [disabled]="locked() || !item || row.slot === lastSlot"
+                (click)="move(item!, row.slot + 1)"
+              >
+                <i class="pi pi-plus" pButtonIcon></i>
+              </button>
+              <button
+                pButton type="button" [text]="true" size="small" severity="secondary" title="上移" aria-label="上移"
+                [disabled]="locked() || !item || row.slot === 1"
+                (click)="move(item!, row.slot - 1)"
+              >
+                <i class="pi pi-minus" pButtonIcon></i>
+              </button>
+              <button
+                pButton type="button" [text]="true" size="small" severity="info" title="編輯" aria-label="編輯"
+                [disabled]="locked()"
+                (click)="edit(day.date, row.slot, item)"
+              >
+                <i class="pi pi-pencil" pButtonIcon></i>
+              </button>
+              @if (item) {
+                <button
+                  pButton type="button" [text]="true" size="small" severity="secondary" title="複製" aria-label="複製"
+                  [disabled]="locked()"
+                  (click)="copied.set(item)"
+                >
+                  <i class="pi pi-copy" pButtonIcon></i>
+                </button>
+                <button
+                  pButton type="button" [text]="true" size="small" severity="danger" title="刪除" aria-label="刪除"
+                  [disabled]="locked()"
+                  (click)="confirmDelete(item)"
+                >
+                  <i class="pi pi-trash" pButtonIcon></i>
+                </button>
+              } @else {
+                <button
+                  pButton type="button" [text]="true" size="small" severity="secondary" title="貼上" aria-label="貼上"
+                  [disabled]="locked() || !copied()"
+                  (click)="paste(day.date, row.slot)"
+                >
+                  <i class="pi pi-clipboard" pButtonIcon></i>
+                </button>
+              }
+            </div>
+            <span class="cell promo-code">{{ item?.promotion?.promoCode }}</span>
+            <span class="cell topic">{{ item?.topic }}</span>
+            <span class="cell description">{{ item?.description }}</span>
+          }
+        </div>
+      }
+    </section>
+  }
+}

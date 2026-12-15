@@ -56,6 +56,14 @@ describe('App', () => {
     expect(link?.textContent).toContain('課程 Course');
   });
 
+  it('shows the FeaturedPromoItem link under the Home group', () => {
+    const element = render();
+
+    expect(element.querySelectorAll('.nav-group')[2].textContent).toContain('首頁 Home');
+    const link = element.querySelector('a.nav-item[href="/featured-promo-items"]');
+    expect(link?.textContent).toContain('上稿作業 FeaturedPromoItem');
+  });
+
   it('collapses and expands a group', async () => {
     const element = render();
     const group = element.querySelector<HTMLButtonElement>('.nav-group')!;
