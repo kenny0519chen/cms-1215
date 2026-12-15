@@ -15,5 +15,10 @@ export const routes: Routes = [
     path: 'partners',
     loadChildren: () => import('@features/partners/partners.routes').then((m) => m.partnersRoutes),
   },
+  {
+    path: 'course-groups',
+    loadChildren: () =>
+      import('@features/course-groups/course-groups.routes').then((m) => m.courseGroupsRoutes),
+  },
   { path: '**', redirectTo: '' },
 ];

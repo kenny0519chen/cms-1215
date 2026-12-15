@@ -18,6 +18,11 @@ export interface PartnerLookup {
   name: string;
 }
 
+export interface CourseGroupLookup {
+  pkid: number;
+  description: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class LookupService {
   private readonly http = inject(HttpClient);
@@ -29,6 +34,10 @@ export class LookupService {
 
   getPublishStatuses(): Observable<PublishStatusLookup[]> {
     return this.http.get<PublishStatusLookup[]>(`${this.url}/publish-statuses`);
+  }
+
+  getCourseGroups(): Observable<CourseGroupLookup[]> {
+    return this.http.get<CourseGroupLookup[]>(`${this.url}/course-groups`);
   }
 
   getPartners(): Observable<PartnerLookup[]> {

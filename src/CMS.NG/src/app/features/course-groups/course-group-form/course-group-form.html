@@ -1,0 +1,32 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <header class="page-header">
+    <h1>{{ isEdit() ? '編輯課程群組' : '新增課程群組' }}</h1>
+    <div class="actions">
+      <a pButton severity="secondary" routerLink="/course-groups">
+        <i class="pi pi-times" pButtonIcon></i><span pButtonLabel>取消</span>
+      </a>
+      <p-button type="submit" label="儲存" icon="pi pi-check" [loading]="saving()" [disabled]="!ready()" />
+    </div>
+  </header>
+
+  @if (error(); as error) {
+    <p-message severity="error">{{ error }}</p-message>
+  } @else {
+    <section class="card">
+      <h2>課程群組資料</h2>
+      @if (isEdit()) {
+        <div class="field">
+          <label for="pkid">主代碼</label>
+          <input pInputText id="pkid" [value]="id()" disabled />
+        </div>
+      }
+      <div class="field">
+        <label for="description">群組名稱 <span class="required">*</span></label>
+        <input pInputText id="description" formControlName="description" />
+        @if (showError('description')) {
+          <small class="error">必填，最多 100 字。</small>
+        }
+      </div>
+    </section>
+  }
+</form>

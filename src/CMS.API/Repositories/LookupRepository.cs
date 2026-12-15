@@ -26,4 +26,11 @@ public class LookupRepository(IDbConnectionFactory connectionFactory) : ILookupR
         return await connection.QueryAsync<PartnerLookup>(new CommandDefinition(
             "SELECT pkid, Name FROM Partner ORDER BY DisplayOrder, pkid DESC", cancellationToken: ct));
     }
+
+    public async Task<IEnumerable<CourseGroupLookup>> GetCourseGroupsAsync(CancellationToken ct = default)
+    {
+        await using var connection = await connectionFactory.OpenAsync(ct);
+        return await connection.QueryAsync<CourseGroupLookup>(new CommandDefinition(
+            "SELECT pkid, Description FROM CourseGroup ORDER BY Description, pkid", cancellationToken: ct));
+    }
 }

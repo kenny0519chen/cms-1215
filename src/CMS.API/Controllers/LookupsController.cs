@@ -17,4 +17,8 @@ public class LookupsController(ILookupRepository repository) : ControllerBase
 
     [HttpGet("partners")]
     public Task<IEnumerable<PartnerLookup>> GetPartners(CancellationToken ct) => repository.GetPartnersAsync(ct);
+
+    [HttpGet("course-groups")]
+    public Task<IEnumerable<CourseGroupLookup>> GetCourseGroups(CancellationToken ct) =>
+        repository.GetCourseGroupsAsync(ct);
 }
