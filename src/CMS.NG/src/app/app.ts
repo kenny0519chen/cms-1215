@@ -1,0 +1,43 @@
+import { Component, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Toast } from 'primeng/toast';
+
+interface NavGroup {
+  label: string;
+  icon: string;
+  items: { label: string; icon: string; route: string }[];
+}
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Toast, ConfirmDialog],
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
+})
+export class App {
+  protected readonly navGroups: NavGroup[] = [
+    {
+      label: '系統管理 Admin',
+      icon: 'pi pi-shield',
+      items: [{ label: '角色 AppRole', icon: 'pi pi-id-card', route: '/app-roles' }],
+    },
+  ];
+
+  protected readonly sidebarCollapsed = signal(false);
+  protected readonly openGroups = signal(new Set(this.navGroups.map((group) => group.label)));
+
+  protected toggleGroup(label: string): void {
+    // Expanding the sidebar reveals the group that was clicked.
+    if (this.sidebarCollapsed()) {
+      this.sidebarCollapsed.set(false);
+      this.openGroups.update((open) => new Set(open).add(label));
+      return;
+    }
+    this.openGroups.update((open) => {
+      const next = new Set(open);
+      if (!next.delete(label)) next.add(label);
+      return next;
+    });
+  }
+}

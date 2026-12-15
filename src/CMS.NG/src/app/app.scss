@@ -1,0 +1,88 @@
+:host {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  flex: 0 0 214px;
+  box-sizing: border-box;
+  height: 100vh;
+  overflow-y: auto;
+  background: #1e293b;
+  color: #cbd5e1;
+
+  &.collapsed {
+    flex-basis: 48px;
+  }
+
+  button,
+  a {
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #34d399;
+      outline-offset: -2px;
+    }
+  }
+
+  button {
+    border: 0;
+    background: none;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 64px;
+  padding: 0 0.625rem;
+  border-bottom: 1px solid #334155;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.nav-group,
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  box-sizing: border-box;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-group {
+  padding: 0.75rem 0.875rem;
+
+  span {
+    flex: 1;
+  }
+}
+
+.nav-item {
+  padding: 0.625rem 0.875rem 0.625rem 2rem;
+
+  &.active {
+    background: #334155;
+    color: #fff;
+  }
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.25rem 1.5rem;
+}

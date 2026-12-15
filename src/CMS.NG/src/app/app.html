@@ -1,0 +1,48 @@
+<aside class="sidebar" [class.collapsed]="sidebarCollapsed()">
+  <div class="brand">
+    @if (!sidebarCollapsed()) {
+      <span>CMS</span>
+    }
+    <button
+      type="button"
+      [attr.aria-label]="sidebarCollapsed() ? '展開選單' : '收合選單'"
+      (click)="sidebarCollapsed.set(!sidebarCollapsed())"
+    >
+      <i class="pi" [class.pi-angle-left]="!sidebarCollapsed()" [class.pi-angle-right]="sidebarCollapsed()"></i>
+    </button>
+  </div>
+
+  <nav aria-label="主選單">
+    @for (group of navGroups; track group.label) {
+      @let open = !sidebarCollapsed() && openGroups().has(group.label);
+      <button
+        type="button"
+        class="nav-group"
+        [attr.aria-expanded]="open"
+        [attr.aria-label]="group.label"
+        (click)="toggleGroup(group.label)"
+      >
+        <i [class]="group.icon"></i>
+        @if (!sidebarCollapsed()) {
+          <span>{{ group.label }}</span>
+          <i class="pi" [class.pi-angle-down]="open" [class.pi-angle-right]="!open"></i>
+        }
+      </button>
+      @if (open) {
+        @for (item of group.items; track item.route) {
+          <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <i [class]="item.icon"></i>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      }
+    }
+  </nav>
+</aside>
+
+<main>
+  <router-outlet />
+</main>
+
+<p-toast position="bottom-right" />
+<p-confirmdialog />

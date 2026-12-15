@@ -1,0 +1,61 @@
+using System.Text.RegularExpressions;
+using Dapper;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.SqlClient;
+
+namespace CMS.API.Tests;
+
+/// <summary>
+/// Hosts the API in memory against a throwaway database built from database\auth.sql.
+/// The real CMS database is never touched. Set CMS_TEST_SERVER to use a server other than .\SQLEXPRESS.
+/// </summary>
+public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    private readonly string _database = $"CMS_Test_{Guid.NewGuid():N}";
+
+    private static string ConnectionString(string database) => new SqlConnectionStringBuilder
+    {
+        DataSource = Environment.GetEnvironmentVariable("CMS_TEST_SERVER") ?? @".\SQLEXPRESS",
+        InitialCatalog = database,
+        IntegratedSecurity = true,
+        TrustServerCertificate = true,
+        Encrypt = false,
+    }.ConnectionString;
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+        builder.UseSetting("ConnectionStrings:CMS", ConnectionString(_database));
+
+    public SqlConnection CreateConnection() => new(ConnectionString(_database));
+
+    public async Task InitializeAsync()
+    {
+        await using (var master = new SqlConnection(ConnectionString("master")))
+            await master.ExecuteAsync($"CREATE DATABASE [{_database}]");
+
+        var script = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "auth.sql"));
+        var batches = Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase)
+            // Dropping "USE [CMS]" keeps the script inside the throwaway database.
+            .Where(batch => !string.IsNullOrWhiteSpace(batch)
+                && !Regex.IsMatch(batch, @"^\s*USE\s", RegexOptions.Multiline | RegexOptions.IgnoreCase));
+
+        await using var connection = CreateConnection();
+        await connection.OpenAsync();
+        foreach (var batch in batches)
+            await connection.ExecuteAsync(batch);
+    }
+
+    async Task IAsyncLifetime.DisposeAsync()
+    {
+        await base.DisposeAsync();
+        SqlConnection.ClearAllPools();
+        await using var master = new SqlConnection(ConnectionString("master"));
+        await master.ExecuteAsync($"""
+            IF DB_ID('{_database}') IS NOT NULL
+            BEGIN
+                ALTER DATABASE [{_database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+                DROP DATABASE [{_database}];
+            END
+            """);
+    }
+}

@@ -1,0 +1,88 @@
+<header class="page-header">
+  <h1>角色 AppRole <span class="subtitle">使用者角色</span></h1>
+  <div class="actions">
+    <p-button
+      label="搜尋條件"
+      icon="pi pi-filter"
+      severity="secondary"
+      [badge]="activeFilterCount() ? activeFilterCount().toString() : ''"
+      (onClick)="openFilters()"
+    />
+    <a pButton routerLink="/app-roles/new"><i class="pi pi-plus" pButtonIcon></i><span pButtonLabel>新增</span></a>
+  </div>
+</header>
+
+<p-table
+  [value]="roles()"
+  [loading]="loading()"
+  dataKey="roleId"
+  size="small"
+  [showGridlines]="true"
+  [stripedRows]="true"
+  [paginator]="true"
+  paginatorPosition="top"
+  [first]="page().first"
+  [rows]="page().rows"
+  [rowsPerPageOptions]="[10, 20, 50, 100]"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="{first}–{last} 筆，共 {totalRecords} 筆"
+  [sortField]="sort.sortField"
+  [sortOrder]="sort.sortOrder"
+  (onPage)="setPage($event)"
+  (onSort)="saveSort($event)"
+>
+  <ng-template #header>
+    <tr>
+      <th pSortableColumn="pkid" class="col-pkid">主代碼 <p-sortIcon field="pkid" /></th>
+      <th pSortableColumn="roleId">角色代碼 <p-sortIcon field="roleId" /></th>
+      <th pSortableColumn="roleName">角色名稱 <p-sortIcon field="roleName" /></th>
+      <th pSortableColumn="permissionLevel" class="col-number">權限等級 <p-sortIcon field="permissionLevel" /></th>
+      <th pSortableColumn="description" class="col-description">描述 <p-sortIcon field="description" /></th>
+      <th pSortableColumn="userCount" class="col-number">使用者數 <p-sortIcon field="userCount" /></th>
+      <th class="col-actions">操作</th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-role>
+    <tr>
+      <td>{{ role.pkid }}</td>
+      <td>{{ role.roleId }}</td>
+      <td>{{ role.roleName }}</td>
+      <td class="col-number">{{ role.permissionLevel }}</td>
+      <td>{{ role.description }}</td>
+      <td class="col-number">{{ role.userCount }}</td>
+      <td class="col-actions">
+        <a pButton [text]="true" size="small" severity="secondary" title="檢視" aria-label="檢視" [routerLink]="['/app-roles', role.roleId]">
+          <i class="pi pi-eye" pButtonIcon></i>
+        </a>
+        <a pButton [text]="true" size="small" severity="info" title="編輯" aria-label="編輯" [routerLink]="['/app-roles', role.roleId, 'edit']">
+          <i class="pi pi-pencil" pButtonIcon></i>
+        </a>
+        <button pButton type="button" [text]="true" size="small" severity="danger" title="刪除" aria-label="刪除" (click)="confirmDelete(role)">
+          <i class="pi pi-trash" pButtonIcon></i>
+        </button>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="7" class="empty">{{ loading() ? '載入中…' : '沒有資料' }}</td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<p-drawer header="搜尋條件" position="right" [visible]="drawerVisible()" (visibleChange)="drawerVisible.set($event)">
+  <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+    <div class="field">
+      <label for="keyword">關鍵字</label>
+      <input pInputText id="keyword" formControlName="keyword" placeholder="角色代碼、角色名稱" />
+    </div>
+    <div class="field">
+      <label for="filterPermissionLevel">權限等級</label>
+      <p-inputnumber inputId="filterPermissionLevel" formControlName="permissionLevel" [useGrouping]="false" [fluid]="true" />
+    </div>
+    <div class="drawer-actions">
+      <p-button type="button" label="清除" icon="pi pi-times" severity="secondary" (onClick)="clearFilters()" />
+      <p-button type="submit" label="搜尋" icon="pi pi-search" />
+    </div>
+  </form>
+</p-drawer>
