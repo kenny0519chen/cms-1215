@@ -7,12 +7,15 @@ using Microsoft.Data.SqlClient;
 namespace CMS.API.Tests;
 
 /// <summary>
-/// Hosts the API in memory against a throwaway database built from database\auth.sql.
+/// Hosts the API in memory against a throwaway database built from a script in database\.
 /// The real CMS database is never touched. Set CMS_TEST_SERVER to use a server other than .\SQLEXPRESS.
 /// </summary>
 public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly string _database = $"CMS_Test_{Guid.NewGuid():N}";
+
+    /// <summary>Schema script to load. Override it to test tables outside auth.sql.</summary>
+    protected virtual string Script => "auth.sql";
 
     private static string ConnectionString(string database) => new SqlConnectionStringBuilder
     {
@@ -33,7 +36,7 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         await using (var master = new SqlConnection(ConnectionString("master")))
             await master.ExecuteAsync($"CREATE DATABASE [{_database}]");
 
-        var script = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "auth.sql"));
+        var script = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, Script));
         var batches = Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase)
             // Dropping "USE [CMS]" keeps the script inside the throwaway database.
             .Where(batch => !string.IsNullOrWhiteSpace(batch)

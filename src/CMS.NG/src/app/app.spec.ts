@@ -24,6 +24,12 @@ describe('App', () => {
     expect(link?.getAttribute('href')).toBe('/app-roles');
   });
 
+  it('shows the PublishStatus link', () => {
+    const link = render().querySelector('a.nav-item[href="/publish-statuses"]');
+
+    expect(link?.textContent).toContain('發布狀態 PublishStatus');
+  });
+
   it('collapses and expands a group', async () => {
     const element = render();
     const group = element.querySelector<HTMLButtonElement>('.nav-group')!;

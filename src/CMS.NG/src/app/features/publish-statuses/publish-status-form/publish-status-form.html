@@ -1,0 +1,55 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <header class="page-header">
+    <h1>{{ isEdit() ? '編輯發布狀態' : '新增發布狀態' }}</h1>
+    <div class="actions">
+      <a pButton severity="secondary" routerLink="/publish-statuses">
+        <i class="pi pi-times" pButtonIcon></i><span pButtonLabel>取消</span>
+      </a>
+      <p-button type="submit" label="儲存" icon="pi pi-check" [loading]="saving()" [disabled]="!ready()" />
+    </div>
+  </header>
+
+  @if (error(); as error) {
+    <p-message severity="error">{{ error }}</p-message>
+  } @else {
+    <section class="card">
+      <h2>發布狀態資料</h2>
+      <div class="field">
+        <label for="pkid">主代碼 <span class="required">*</span></label>
+        <p-inputnumber
+          inputId="pkid"
+          formControlName="pkid"
+          placeholder="0–255，建立後不可修改"
+          [useGrouping]="false"
+          [min]="0"
+          [max]="255"
+          [fluid]="true"
+        />
+        @if (showError('pkid')) {
+          <small class="error">必填，須為 0 到 255 的整數。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="description">描述 <span class="required">*</span></label>
+        <input pInputText id="description" formControlName="description" />
+        @if (showError('description')) {
+          <small class="error">必填，最多 50 字。</small>
+        }
+      </div>
+      <div class="flags">
+        <div class="flag">
+          <p-checkbox inputId="isDraft" formControlName="isDraft" [binary]="true" />
+          <label for="isDraft">草稿</label>
+        </div>
+        <div class="flag">
+          <p-checkbox inputId="isPublished" formControlName="isPublished" [binary]="true" />
+          <label for="isPublished">已發布</label>
+        </div>
+        <div class="flag">
+          <p-checkbox inputId="isDiscontinued" formControlName="isDiscontinued" [binary]="true" />
+          <label for="isDiscontinued">已停用</label>
+        </div>
+      </div>
+    </section>
+  }
+</form>

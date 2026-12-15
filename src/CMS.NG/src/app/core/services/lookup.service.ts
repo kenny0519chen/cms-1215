@@ -8,6 +8,11 @@ export interface AppUserLookup {
   userName: string;
 }
 
+export interface PublishStatusLookup {
+  pkid: number;
+  description: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class LookupService {
   private readonly http = inject(HttpClient);
@@ -15,5 +20,9 @@ export class LookupService {
 
   getAppUsers(): Observable<AppUserLookup[]> {
     return this.http.get<AppUserLookup[]>(`${this.url}/app-users`);
+  }
+
+  getPublishStatuses(): Observable<PublishStatusLookup[]> {
+    return this.http.get<PublishStatusLookup[]>(`${this.url}/publish-statuses`);
   }
 }

@@ -23,7 +23,7 @@ The frontend's API URL comes from `src/environments/`; there is no dev proxy.
 
 ## Backend test database
 
-Tests run the real API against a throwaway `CMS_Test_*` database built from `database/auth.sql`, dropped afterwards. They need SQL Server: `.\SQLEXPRESS`, or the server in `CMS_TEST_SERVER`.
+Tests run the real API against a throwaway `CMS_Test_*` database built from `database/auth.sql` (or the script an `ApiFixture` subclass names), dropped afterwards. They need SQL Server: `.\SQLEXPRESS`, or the server in `CMS_TEST_SERVER`.
 
 ## Code background
 

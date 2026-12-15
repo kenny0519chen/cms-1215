@@ -6,5 +6,10 @@ export const routes: Routes = [
     path: 'app-roles',
     loadChildren: () => import('@features/app-roles/app-roles.routes').then((m) => m.appRolesRoutes),
   },
+  {
+    path: 'publish-statuses',
+    loadChildren: () =>
+      import('@features/publish-statuses/publish-statuses.routes').then((m) => m.publishStatusesRoutes),
+  },
   { path: '**', redirectTo: '' },
 ];

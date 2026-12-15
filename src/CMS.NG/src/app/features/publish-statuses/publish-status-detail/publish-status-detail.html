@@ -1,0 +1,35 @@
+<header class="page-header">
+  <h1>檢視發布狀態</h1>
+  <div class="actions">
+    <a pButton severity="secondary" routerLink="/publish-statuses">
+      <i class="pi pi-arrow-left" pButtonIcon></i><span pButtonLabel>返回</span>
+    </a>
+    @if (status(); as status) {
+      <a pButton [routerLink]="['/publish-statuses', status.pkid, 'edit']">
+        <i class="pi pi-pencil" pButtonIcon></i><span pButtonLabel>編輯</span>
+      </a>
+    }
+  </div>
+</header>
+
+@if (error(); as error) {
+  <p-message severity="error">{{ error }}</p-message>
+}
+
+@if (status(); as status) {
+  <section class="card">
+    <h2>發布狀態資料</h2>
+    <dl>
+      <dt>主代碼</dt>
+      <dd>{{ status.pkid }}</dd>
+      <dt>描述</dt>
+      <dd>{{ status.description }}</dd>
+      <dt>草稿</dt>
+      <dd>{{ status.isDraft ? '是' : '否' }}</dd>
+      <dt>已發布</dt>
+      <dd>{{ status.isPublished ? '是' : '否' }}</dd>
+      <dt>已停用</dt>
+      <dd>{{ status.isDiscontinued ? '是' : '否' }}</dd>
+    </dl>
+  </section>
+}
