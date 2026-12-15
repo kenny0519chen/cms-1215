@@ -19,6 +19,7 @@
     <ProjectReference Include="..\CMS.API\CMS.API.csproj" />
     <Content Include="..\..\database\auth.sql" Link="auth.sql" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\database\admin.sql" Link="admin.sql" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\database\course.sql" Link="course.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

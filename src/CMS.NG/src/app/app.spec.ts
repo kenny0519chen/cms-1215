@@ -30,16 +30,25 @@ describe('App', () => {
     expect(link?.textContent).toContain('發布狀態 PublishStatus');
   });
 
+  it('shows the Partner link under the Course group', () => {
+    const element = render();
+
+    expect(element.querySelectorAll('.nav-group')[1].textContent).toContain('課程管理 Course');
+    const link = element.querySelector('a.nav-item[href="/partners"]');
+    expect(link?.textContent).toContain('合作廠商 Partner');
+  });
+
   it('collapses and expands a group', async () => {
     const element = render();
     const group = element.querySelector<HTMLButtonElement>('.nav-group')!;
 
     group.click();
     TestBed.tick();
-    expect(element.querySelector('a.nav-item')).toBeNull();
+    expect(element.querySelector('a.nav-item[href="/app-roles"]')).toBeNull();
+    expect(element.querySelector('a.nav-item[href="/partners"]')).not.toBeNull();
 
     group.click();
     TestBed.tick();
-    expect(element.querySelector('a.nav-item')).not.toBeNull();
+    expect(element.querySelector('a.nav-item[href="/app-roles"]')).not.toBeNull();
   });
 });

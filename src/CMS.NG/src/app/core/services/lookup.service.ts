@@ -13,6 +13,11 @@ export interface PublishStatusLookup {
   description: string;
 }
 
+export interface PartnerLookup {
+  pkid: number;
+  name: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class LookupService {
   private readonly http = inject(HttpClient);
@@ -24,5 +29,9 @@ export class LookupService {
 
   getPublishStatuses(): Observable<PublishStatusLookup[]> {
     return this.http.get<PublishStatusLookup[]>(`${this.url}/publish-statuses`);
+  }
+
+  getPartners(): Observable<PartnerLookup[]> {
+    return this.http.get<PartnerLookup[]>(`${this.url}/partners`);
   }
 }

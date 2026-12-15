@@ -1,0 +1,74 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <header class="page-header">
+    <h1>{{ isEdit() ? '編輯合作廠商' : '新增合作廠商' }}</h1>
+    <div class="actions">
+      <a pButton severity="secondary" routerLink="/partners">
+        <i class="pi pi-times" pButtonIcon></i><span pButtonLabel>取消</span>
+      </a>
+      <p-button type="submit" label="儲存" icon="pi pi-check" [loading]="saving()" [disabled]="!ready()" />
+    </div>
+  </header>
+
+  @if (error(); as error) {
+    <p-message severity="error">{{ error }}</p-message>
+  } @else {
+    <section class="card">
+      <h2>合作廠商資料</h2>
+      @if (isEdit()) {
+        <div class="field">
+          <label for="pkid">主代碼</label>
+          <input pInputText id="pkid" [value]="id()" disabled />
+        </div>
+      }
+      <div class="field">
+        <label for="name">廠商名稱 <span class="required">*</span></label>
+        <input pInputText id="name" formControlName="name" />
+        @if (showError('name')) {
+          <small class="error">必填，最多 50 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="appKey">關鍵字 <span class="required">*</span></label>
+        <input pInputText id="appKey" formControlName="appKey" />
+        @if (showError('appKey')) {
+          <small class="error">必填，最多 10 字，限半形英數字與符號。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="nameOnPartnerMenu">廠商選單顯示名稱 <span class="required">*</span></label>
+        <input pInputText id="nameOnPartnerMenu" formControlName="nameOnPartnerMenu" />
+        @if (showError('nameOnPartnerMenu')) {
+          <small class="error">必填，最多 200 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="nameOnCourseDetailPage">課程頁顯示名稱 <span class="required">*</span></label>
+        <input pInputText id="nameOnCourseDetailPage" formControlName="nameOnCourseDetailPage" />
+        @if (showError('nameOnCourseDetailPage')) {
+          <small class="error">必填，最多 50 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="displayOrder">顯示順序 <span class="required">*</span></label>
+        <p-inputnumber
+          inputId="displayOrder"
+          formControlName="displayOrder"
+          [useGrouping]="false"
+          [min]="minInt"
+          [max]="maxInt"
+          [fluid]="true"
+        />
+        @if (showError('displayOrder')) {
+          <small class="error">必填，須為整數。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="imageFilename">圖片檔名</label>
+        <input pInputText id="imageFilename" formControlName="imageFilename" placeholder="僅填檔名，例如 logo.png" />
+        @if (showError('imageFilename')) {
+          <small class="error">最多 50 字，限半形英數字與符號。</small>
+        }
+      </div>
+    </section>
+  }
+</form>
