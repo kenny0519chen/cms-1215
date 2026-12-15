@@ -11,6 +11,9 @@ public class LookupsController(ILookupRepository repository) : ControllerBase
     [HttpGet("app-users")]
     public Task<IEnumerable<AppUserLookup>> GetAppUsers(CancellationToken ct) => repository.GetAppUsersAsync(ct);
 
+    [HttpGet("app-roles")]
+    public Task<IEnumerable<AppRoleLookup>> GetAppRoles(CancellationToken ct) => repository.GetAppRolesAsync(ct);
+
     [HttpGet("publish-statuses")]
     public Task<IEnumerable<PublishStatusLookup>> GetPublishStatuses(CancellationToken ct) =>
         repository.GetPublishStatusesAsync(ct);

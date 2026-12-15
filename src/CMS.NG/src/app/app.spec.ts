@@ -24,6 +24,12 @@ describe('App', () => {
     expect(link?.getAttribute('href')).toBe('/app-roles');
   });
 
+  it('shows the AppUser link under the Admin group', () => {
+    const link = render().querySelector('a.nav-item[href="/app-users"]');
+
+    expect(link?.textContent).toContain('使用者 AppUser');
+  });
+
   it('shows the PublishStatus link', () => {
     const link = render().querySelector('a.nav-item[href="/publish-statuses"]');
 

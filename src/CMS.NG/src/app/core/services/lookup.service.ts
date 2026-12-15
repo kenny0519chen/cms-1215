@@ -8,6 +8,11 @@ export interface AppUserLookup {
   userName: string;
 }
 
+export interface AppRoleLookup {
+  roleId: string;
+  roleName: string;
+}
+
 export interface PublishStatusLookup {
   pkid: number;
   description: string;
@@ -30,6 +35,10 @@ export class LookupService {
 
   getAppUsers(): Observable<AppUserLookup[]> {
     return this.http.get<AppUserLookup[]>(`${this.url}/app-users`);
+  }
+
+  getAppRoles(): Observable<AppRoleLookup[]> {
+    return this.http.get<AppRoleLookup[]>(`${this.url}/app-roles`);
   }
 
   getPublishStatuses(): Observable<PublishStatusLookup[]> {

@@ -1,0 +1,46 @@
+<header class="page-header">
+  <h1>檢視使用者</h1>
+  <div class="actions">
+    <a pButton severity="secondary" routerLink="/app-users">
+      <i class="pi pi-arrow-left" pButtonIcon></i><span pButtonLabel>返回</span>
+    </a>
+    @if (user(); as user) {
+      <a pButton [routerLink]="['/app-users', user.userId, 'edit']">
+        <i class="pi pi-pencil" pButtonIcon></i><span pButtonLabel>編輯</span>
+      </a>
+    }
+  </div>
+</header>
+
+@if (error(); as error) {
+  <p-message severity="error">{{ error }}</p-message>
+}
+
+@if (user(); as user) {
+  <section class="card">
+    <h2>使用者資料</h2>
+    <dl>
+      <dt>主代碼</dt>
+      <dd>{{ user.pkid }}</dd>
+      <dt>使用者代碼</dt>
+      <dd>{{ user.userId }}</dd>
+      <dt>使用者名稱</dt>
+      <dd>{{ user.userName }}</dd>
+      <dt>啟用</dt>
+      <dd>{{ user.isActive ? '是' : '否' }}</dd>
+      <dt>密碼更新時間</dt>
+      <dd>{{ user.passwordUpdatedTime ? (user.passwordUpdatedTime + 'Z' | date: 'yyyy-MM-dd HH:mm') : '—' }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>角色（{{ user.roles.length }}）</h2>
+    <div class="roles">
+      @for (role of user.roles; track role.roleId) {
+        <p-tag severity="secondary" [value]="role.roleName + ' (' + role.roleId + ')'" />
+      } @empty {
+        <span>沒有角色</span>
+      }
+    </div>
+  </section>
+}

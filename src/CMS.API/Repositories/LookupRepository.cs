@@ -13,6 +13,13 @@ public class LookupRepository(IDbConnectionFactory connectionFactory) : ILookupR
             "SELECT UserId, UserName FROM AppUser ORDER BY UserName, UserId", cancellationToken: ct));
     }
 
+    public async Task<IEnumerable<AppRoleLookup>> GetAppRolesAsync(CancellationToken ct = default)
+    {
+        await using var connection = await connectionFactory.OpenAsync(ct);
+        return await connection.QueryAsync<AppRoleLookup>(new CommandDefinition(
+            "SELECT RoleId, RoleName FROM AppRole ORDER BY RoleName, RoleId", cancellationToken: ct));
+    }
+
     public async Task<IEnumerable<PublishStatusLookup>> GetPublishStatusesAsync(CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
