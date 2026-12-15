@@ -1,0 +1,85 @@
+<header class="page-header">
+  <h1>檢視課程</h1>
+  <div class="actions">
+    <a pButton severity="secondary" routerLink="/courses">
+      <i class="pi pi-arrow-left" pButtonIcon></i><span pButtonLabel>返回</span>
+    </a>
+    @if (course(); as course) {
+      <a pButton [routerLink]="['/courses', course.pkid, 'edit']">
+        <i class="pi pi-pencil" pButtonIcon></i><span pButtonLabel>編輯</span>
+      </a>
+    }
+  </div>
+</header>
+
+@if (error(); as error) {
+  <p-message severity="error">{{ error }}</p-message>
+}
+
+@if (course(); as course) {
+  <section class="card">
+    <h2>基本資料</h2>
+    <dl>
+      <dt>主代碼</dt>
+      <dd>{{ course.pkid }}</dd>
+      <dt>課程名稱</dt>
+      <dd>{{ course.title }}</dd>
+      <dt>官方課程名稱</dt>
+      <dd>{{ course.officialTitle || '—' }}</dd>
+      <dt>簡介代碼</dt>
+      <dd>{{ course.courseId }}</dd>
+      <dt>科目代碼</dt>
+      <dd>{{ course.prodCourseId }}</dd>
+      <dt>友善網址</dt>
+      <dd>{{ course.friendlyUrl }}</dd>
+      <dt>顯示順序</dt>
+      <dd>{{ course.displayOrder }}</dd>
+      <dt>原廠</dt>
+      <dd>{{ course.partner.name }}</dd>
+      <dt>課程群組</dt>
+      <dd>{{ course.courseGroup?.description || '—' }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>上架設定</h2>
+    <dl>
+      <dt>上架狀態</dt>
+      <dd>{{ course.publishStatus.description }}</dd>
+      <dt>上架日期</dt>
+      <dd>{{ course.scheduleOn }}</dd>
+      <dt>下架日期</dt>
+      <dd>{{ course.scheduleOff }}</dd>
+      <dt>時數</dt>
+      <dd>{{ course.hour }}</dd>
+      <dt>定價</dt>
+      <dd>{{ course.listPrice | number: '1.0-0' }}</dd>
+      <dt>點數</dt>
+      <dd>{{ course.learningCredit | number: '1.0-1' }}</dd>
+      <dt>允許重聽</dt>
+      <dd>{{ course.canRepeat ? '是' : '否' }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>課程內容</h2>
+    <dl>
+      <dt>教材</dt>
+      <dd>{{ course.material || '—' }}</dd>
+      <dt>課程目標</dt>
+      <dd>{{ course.objective || '—' }}</dd>
+      <dt>適合對象</dt>
+      <dd>{{ course.target || '—' }}</dd>
+      <dt>先修條件</dt>
+      <dd>{{ course.prerequisites || '—' }}</dd>
+      <dt>課程大綱</dt>
+      <dd>{{ course.outline || '—' }}</dd>
+      <dt>對應認證或考試</dt>
+      <dd>{{ course.towardCertOrExam || '—' }}</dd>
+      <dt>備註</dt>
+      <dd>{{ course.note || '—' }}</dd>
+      <dt>其他資訊</dt>
+      <dd>{{ course.otherInfo || '—' }}</dd>
+    </dl>
+  </section>
+}

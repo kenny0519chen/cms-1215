@@ -44,6 +44,12 @@ describe('App', () => {
     expect(link?.textContent).toContain('課程群組 Course Group');
   });
 
+  it('shows the Course link under the Course group', () => {
+    const link = render().querySelector('a.nav-item[href="/courses"]');
+
+    expect(link?.textContent).toContain('課程 Course');
+  });
+
   it('collapses and expands a group', async () => {
     const element = render();
     const group = element.querySelector<HTMLButtonElement>('.nav-group')!;

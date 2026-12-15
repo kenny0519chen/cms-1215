@@ -1,0 +1,182 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <header class="page-header">
+    <h1>{{ isEdit() ? '編輯課程' : '新增課程' }}</h1>
+    <div class="actions">
+      <a pButton severity="secondary" routerLink="/courses">
+        <i class="pi pi-times" pButtonIcon></i><span pButtonLabel>取消</span>
+      </a>
+      <p-button type="submit" label="儲存" icon="pi pi-check" [loading]="saving()" [disabled]="!ready()" />
+    </div>
+  </header>
+
+  @if (error(); as error) {
+    <p-message severity="error">{{ error }}</p-message>
+  } @else {
+    <section class="card">
+      <h2>基本資料</h2>
+      @if (isEdit()) {
+        <div class="field">
+          <label for="pkid">主代碼</label>
+          <input pInputText id="pkid" [value]="id()" disabled />
+        </div>
+      }
+      <div class="field">
+        <label for="title">課程名稱 <span class="required">*</span></label>
+        <input pInputText id="title" formControlName="title" />
+        @if (showError('title')) {
+          <small class="error">必填，最多 200 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="officialTitle">官方課程名稱</label>
+        <input pInputText id="officialTitle" formControlName="officialTitle" />
+        @if (showError('officialTitle')) {
+          <small class="error">最多 300 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="courseId">簡介代碼 <span class="required">*</span></label>
+        <input pInputText id="courseId" formControlName="courseId" />
+        @if (showError('courseId')) {
+          <small class="error">必填，最多 50 字，限半形英數字與符號。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="prodCourseId">科目代碼 <span class="required">*</span></label>
+        <input pInputText id="prodCourseId" formControlName="prodCourseId" />
+        @if (showError('prodCourseId')) {
+          <small class="error">必填，最多 50 字，限半形英數字與符號。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="friendlyUrl">友善網址 <span class="required">*</span></label>
+        <input pInputText id="friendlyUrl" formControlName="friendlyUrl" />
+        @if (showError('friendlyUrl')) {
+          <small class="error">必填，最多 100 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="displayOrder">顯示順序 <span class="required">*</span></label>
+        <p-inputnumber inputId="displayOrder" formControlName="displayOrder" [useGrouping]="false" [min]="-maxInt - 1" [max]="maxInt" [fluid]="true" />
+        @if (showError('displayOrder')) {
+          <small class="error">必填，須為整數。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="partnerPkid">原廠 <span class="required">*</span></label>
+        <p-select inputId="partnerPkid" formControlName="partnerPkid" [options]="partners()" optionLabel="name" optionValue="pkid" [filter]="true" filterBy="name" placeholder="請選擇" appendTo="body" [fluid]="true" />
+        @if (showError('partnerPkid')) {
+          <small class="error">必選。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="courseGroupPkid">課程群組</label>
+        <p-select inputId="courseGroupPkid" formControlName="courseGroupPkid" [options]="courseGroups()" optionLabel="description" optionValue="pkid" [filter]="true" filterBy="description" [showClear]="true" placeholder="請選擇" appendTo="body" [fluid]="true" />
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>上架設定</h2>
+      <div class="field">
+        <label for="publishStatusPkid">上架狀態 <span class="required">*</span></label>
+        <p-select inputId="publishStatusPkid" formControlName="publishStatusPkid" [options]="publishStatuses()" optionLabel="description" optionValue="pkid" [filter]="true" filterBy="description" placeholder="請選擇" appendTo="body" [fluid]="true" />
+        @if (showError('publishStatusPkid')) {
+          <small class="error">必選。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="scheduleOn">上架日期 <span class="required">*</span></label>
+        <p-datepicker inputId="scheduleOn" formControlName="scheduleOn" dateFormat="yy-mm-dd" appendTo="body" [fluid]="true" />
+        @if (showError('scheduleOn')) {
+          <small class="error">必填。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="scheduleOff">下架日期 <span class="required">*</span></label>
+        <p-datepicker inputId="scheduleOff" formControlName="scheduleOff" dateFormat="yy-mm-dd" appendTo="body" [fluid]="true" />
+        @if (showError('scheduleOff')) {
+          <small class="error">必填。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="hour">時數 <span class="required">*</span></label>
+        <p-inputnumber inputId="hour" formControlName="hour" [useGrouping]="false" [min]="0" [max]="32767" [fluid]="true" />
+        @if (showError('hour')) {
+          <small class="error">必填，0 至 32767 的整數。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="listPrice">定價 <span class="required">*</span></label>
+        <p-inputnumber inputId="listPrice" formControlName="listPrice" [min]="0" [max]="999999999" [fluid]="true" />
+        @if (showError('listPrice')) {
+          <small class="error">必填，0 至 999,999,999 的整數。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="learningCredit">點數 <span class="required">*</span></label>
+        <p-inputnumber inputId="learningCredit" formControlName="learningCredit" [min]="0" [max]="99999999.9" [minFractionDigits]="0" [maxFractionDigits]="1" [fluid]="true" />
+        @if (showError('learningCredit')) {
+          <small class="error">必填，0 至 99,999,999.9，最多一位小數。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="canRepeat">允許重聽</label>
+        <p-toggleswitch inputId="canRepeat" formControlName="canRepeat" />
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>課程內容</h2>
+      <div class="field">
+        <label for="material">教材</label>
+        <textarea pTextarea id="material" formControlName="material" rows="2" [autoResize]="true"></textarea>
+        @if (showError('material')) {
+          <small class="error">最多 500 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="objective">課程目標</label>
+        <textarea pTextarea id="objective" formControlName="objective" rows="4" [autoResize]="true"></textarea>
+        @if (showError('objective')) {
+          <small class="error">最多 4000 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="target">適合對象</label>
+        <textarea pTextarea id="target" formControlName="target" rows="2" [autoResize]="true"></textarea>
+        @if (showError('target')) {
+          <small class="error">最多 500 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="prerequisites">先修條件</label>
+        <textarea pTextarea id="prerequisites" formControlName="prerequisites" rows="4" [autoResize]="true"></textarea>
+        @if (showError('prerequisites')) {
+          <small class="error">最多 4000 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="outline">課程大綱</label>
+        <textarea pTextarea id="outline" formControlName="outline" rows="8" [autoResize]="true"></textarea>
+      </div>
+      <div class="field">
+        <label for="towardCertOrExam">對應認證或考試</label>
+        <textarea pTextarea id="towardCertOrExam" formControlName="towardCertOrExam" rows="4" [autoResize]="true"></textarea>
+      </div>
+      <div class="field">
+        <label for="note">備註</label>
+        <textarea pTextarea id="note" formControlName="note" rows="4" [autoResize]="true"></textarea>
+        @if (showError('note')) {
+          <small class="error">最多 4000 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="otherInfo">其他資訊</label>
+        <textarea pTextarea id="otherInfo" formControlName="otherInfo" rows="4" [autoResize]="true"></textarea>
+        @if (showError('otherInfo')) {
+          <small class="error">最多 4000 字。</small>
+        }
+      </div>
+    </section>
+  }
+</form>
