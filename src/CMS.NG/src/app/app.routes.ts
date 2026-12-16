@@ -35,6 +35,11 @@ export const routes: Routes = [
           import('@features/publish-statuses/publish-statuses.routes').then((m) => m.publishStatusesRoutes),
       },
       {
+        path: 'menus',
+        canActivate: [adminGuard],
+        loadChildren: () => import('@features/menus/menus.routes').then((m) => m.menusRoutes),
+      },
+      {
         path: 'partners',
         loadChildren: () => import('@features/partners/partners.routes').then((m) => m.partnersRoutes),
       },

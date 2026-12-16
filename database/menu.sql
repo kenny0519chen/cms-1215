@@ -51,6 +51,7 @@ INSERT INTO MenuItem (MenuGroupId, LabelZh, LabelEn, Route, Icon, SortOrder, IsP
 	(@admin, N'角色', N'AppRole', '/app-roles', 'pi pi-id-card', 1, 0),
 	(@admin, N'使用者', N'AppUser', '/app-users', 'pi pi-users', 2, 0),
 	(@admin, N'發布狀態', N'PublishStatus', '/publish-statuses', 'pi pi-flag', 3, 0),
+	(@admin, N'選單管理', N'Menu', '/menus', 'pi pi-bars', 4, 0),
 	(@course, N'合作廠商', N'Partner', '/partners', 'pi pi-building', 1, 1),
 	(@course, N'課程群組', N'Course Group', '/course-groups', 'pi pi-sitemap', 2, 1),
 	(@course, N'課程', N'Course', '/courses', 'pi pi-graduation-cap', 3, 1),

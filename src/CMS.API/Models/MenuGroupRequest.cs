@@ -1,0 +1,19 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace CMS.API.Models;
+
+/// <summary>A group as the menu editor saves it. Its position is not part of it: new groups are placed last.</summary>
+public class MenuGroupRequest
+{
+    public int Pkid { get; set; }
+
+    [Required, StringLength(50)]
+    public string LabelZh { get; set; } = "";
+
+    [Required, StringLength(50)]
+    public string LabelEn { get; set; } = "";
+
+    /// <summary>PrimeIcons classes, e.g. "pi pi-book".</summary>
+    [Required, StringLength(50)]
+    public string Icon { get; set; } = "";
+}

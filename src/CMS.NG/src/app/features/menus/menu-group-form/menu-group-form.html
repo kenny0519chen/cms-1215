@@ -1,0 +1,56 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <header class="page-header">
+    <h1>{{ isEdit() ? '編輯選單群組' : '新增選單群組' }}</h1>
+    <div class="actions">
+      @if (isEdit() && ready()) {
+        <app-row-audit-badge tableName="MenuGroup" [pkid]="recordPkid()" />
+      }
+      <a pButton severity="secondary" routerLink="/menus">
+        <i class="pi pi-times" pButtonIcon></i><span pButtonLabel>取消</span>
+      </a>
+      <p-button type="submit" label="儲存" icon="pi pi-check" [loading]="saving()" [disabled]="!ready()" />
+    </div>
+  </header>
+
+  @if (error(); as error) {
+    <p-message severity="error">{{ error }}</p-message>
+  } @else {
+    <section class="card">
+      <h2>群組資料</h2>
+      <div class="field">
+        <label for="labelZh">中文名稱 <span class="required">*</span></label>
+        <input pInputText id="labelZh" formControlName="labelZh" />
+        @if (showError('labelZh')) {
+          <small class="error">必填，最多 50 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="labelEn">英文名稱 <span class="required">*</span></label>
+        <input pInputText id="labelEn" formControlName="labelEn" />
+        @if (showError('labelEn')) {
+          <small class="error">必填，最多 50 字。</small>
+        }
+      </div>
+      <div class="field">
+        <label for="icon">圖示 <span class="required">*</span></label>
+        <div class="icon-field">
+          <i class="icon-preview {{ form.controls.icon.value }}" aria-hidden="true"></i>
+          <p-select
+            inputId="icon"
+            formControlName="icon"
+            [options]="icons"
+            [filter]="true"
+            placeholder="請選擇圖示"
+            [fluid]="true"
+          >
+            <ng-template #selectedItem let-icon><i [class]="icon"></i> {{ icon }}</ng-template>
+            <ng-template #item let-icon><i [class]="icon"></i>&nbsp;{{ icon }}</ng-template>
+          </p-select>
+        </div>
+        @if (showError('icon')) {
+          <small class="error">請選擇圖示。</small>
+        }
+      </div>
+    </section>
+  }
+</form>

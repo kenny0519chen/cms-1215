@@ -29,7 +29,7 @@ public class MenuApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFixture
         Assert.Equal(["Admin", "Course", "Home"], menu.Select(g => g.LabelEn));
         Assert.Equal(["pi pi-shield", "pi pi-book", "pi pi-home"], menu.Select(g => g.Icon));
         Assert.Equal(
-            ["/app-roles", "/app-users", "/publish-statuses",
+            ["/app-roles", "/app-users", "/publish-statuses", "/menus",
              "/partners", "/course-groups", "/courses",
              "/featured-promo-items"],
             Routes(menu));
