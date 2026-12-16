@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { MenuGroup } from '@core/menu/menu.model';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
-import { MenuGroupRequest } from './menu-group.model';
+import { MenuGroupRequest, MoveDirection } from './menu-group.model';
 
 /** Maintains the menu groups. The sidebar reads the menu through MenuService instead. */
 @Injectable({ providedIn: 'root' })
@@ -30,5 +30,10 @@ export class MenuGroupService {
 
   delete(pkid: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${pkid}`);
+  }
+
+  /** Swaps the group with its neighbour. */
+  move(pkid: number, direction: MoveDirection): Observable<void> {
+    return this.http.post<void>(`${this.url}/${pkid}/move-${direction}`, null);
   }
 }

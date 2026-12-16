@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { MenuItem } from '@core/menu/menu.model';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
+import { MoveDirection } from './menu-group.model';
 
 /** Maintains the menu items. The tree they sit in comes from MenuGroupService. */
 @Injectable({ providedIn: 'root' })
@@ -25,5 +26,10 @@ export class MenuItemService {
 
   delete(pkid: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${pkid}`);
+  }
+
+  /** Swaps the item with its neighbour. */
+  move(pkid: number, direction: MoveDirection): Observable<void> {
+    return this.http.post<void>(`${this.url}/${pkid}/move-${direction}`, null);
   }
 }

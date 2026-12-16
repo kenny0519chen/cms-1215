@@ -425,4 +425,58 @@ describe('Menu editor', () => {
       expect(texts('li').length).toBe(2);
     });
   });
+
+  describe('reordering', () => {
+    const BOOKS = { ...COURSES, pkid: 13, labelZh: '書籍', labelEn: 'Book', route: '/partners' };
+    const TWO: MenuGroup = { ...EMPTY, items: [COURSES, BOOKS] };
+    const buttons = (label: string) =>
+      Array.from(element().querySelectorAll<HTMLButtonElement>(`button[aria-label="${label}"]`));
+    const disabled = (label: string) => buttons(label).map((button) => button.disabled);
+
+    async function openTree(): Promise<void> {
+      await open('/menus');
+      answer('GET', GROUPS_URL, [ADMIN, TWO]);
+    }
+
+    it('cannot move the first of its siblings up or the last one down', async () => {
+      await openTree();
+
+      expect(disabled('上移群組')).toEqual([true, false]);
+      expect(disabled('下移群組')).toEqual([false, true]);
+      // One item in the first group, two in the second.
+      expect(disabled('上移項目')).toEqual([true, true, false]);
+      expect(disabled('下移項目')).toEqual([true, false, true]);
+    });
+
+    for (const [label, index, url] of [
+      ['上移群組', 1, `${GROUPS_URL}/4/move-up`],
+      ['下移群組', 0, `${GROUPS_URL}/1/move-down`],
+      ['上移項目', 2, `${ITEMS_URL}/13/move-up`],
+      ['下移項目', 1, `${ITEMS_URL}/12/move-down`],
+    ] as const) {
+      it(`${label} saves the move and reloads the tree and the sidebar`, async () => {
+        await openTree();
+
+        buttons(label)[index].click();
+        answer('POST', url, null, 204);
+        answer('GET', MENU_URL, [TWO, ADMIN]);
+        answer('GET', GROUPS_URL, [TWO, ADMIN]);
+
+        expect(texts('.group h2')).toEqual(['報表 Reports', '系統管理 Admin']);
+        expect(sidebarGroups()).toEqual(['報表 Reports', '系統管理 Admin']);
+      });
+    }
+
+    it('reports a failed move and shows the tree as it now is', async () => {
+      await openTree();
+
+      buttons('上移項目')[2].click();
+      answer('POST', `${ITEMS_URL}/13/move-up`, { detail: '找不到資料' }, 404);
+      answer('GET', MENU_URL, [ADMIN]);
+      answer('GET', GROUPS_URL, [ADMIN, REPORTS]);
+
+      expect(texts('.p-toast-summary')).toEqual(['移動失敗']);
+      expect(texts('li').length).toBe(2);
+    });
+  });
 });

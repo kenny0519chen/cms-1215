@@ -57,4 +57,19 @@ public class MenuGroupsController(IMenuRepository repository) : ControllerBase
             return Problem(statusCode: StatusCodes.Status409Conflict, detail: "此群組仍有選單項目，無法刪除。");
         }
     }
+
+    /// <summary>Swaps the group with the one above; the first one stays where it is.</summary>
+    [HttpPost("{id:int}/move-up")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public Task<IActionResult> MoveUp(int id, CancellationToken ct) => Move(id, MenuMoveDirection.Up, ct);
+
+    /// <summary>Swaps the group with the one below; the last one stays where it is.</summary>
+    [HttpPost("{id:int}/move-down")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public Task<IActionResult> MoveDown(int id, CancellationToken ct) => Move(id, MenuMoveDirection.Down, ct);
+
+    private async Task<IActionResult> Move(int id, MenuMoveDirection direction, CancellationToken ct) =>
+        await repository.MoveGroupAsync(id, direction, ct) ? NoContent() : NotFound();
 }

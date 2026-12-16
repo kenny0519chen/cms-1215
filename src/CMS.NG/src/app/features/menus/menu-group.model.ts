@@ -5,3 +5,6 @@ export interface MenuGroupRequest {
   labelEn: string;
   icon: string;
 }
+
+/** Which way a group or item moves among its siblings. */
+export type MoveDirection = 'up' | 'down';
