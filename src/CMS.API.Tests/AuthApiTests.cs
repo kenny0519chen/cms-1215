@@ -161,6 +161,105 @@ public class AuthApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, IAsyn
         }
     }
 
+    private const string ProfileUrl = "/api/auth/profile";
+
+    private async Task<HttpClient> SignedInClient()
+    {
+        var client = fixture.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", await IssueToken());
+        return client;
+    }
+
+    private async Task<string?> UserNameOf(string userId)
+    {
+        await using var connection = fixture.CreateConnection();
+        return await connection.QuerySingleOrDefaultAsync<string>(
+            "SELECT UserName FROM AppUser WHERE UserId = @userId", new { userId });
+    }
+
+    [Fact]
+    public async Task UpdateProfile_ChangesUserNameOfTheJwtUser()
+    {
+        var response = await (await SignedInClient()).PutAsJsonAsync(ProfileUrl, new { userName = "新海倫" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var saved = (await response.Content.ReadFromJsonAsync<ProfileResponse>())!;
+        Assert.Equal("helen", saved.UserId);
+        Assert.Equal("新海倫", saved.UserName);
+        Assert.Equal("新海倫", await UserNameOf("helen"));
+        Assert.Equal("Retired", await UserNameOf("retired"));
+    }
+
+    [Fact]
+    public async Task UpdateProfile_IgnoresUserIdAndRolesInTheBody()
+    {
+        var response = await (await SignedInClient()).PutAsJsonAsync(ProfileUrl,
+            new { userId = "retired", userName = "Hijack", roleIds = new[] { "Editor" }, roles = new[] { "Editor" }, isActive = false });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("helen", (await response.Content.ReadFromJsonAsync<ProfileResponse>())!.UserId);
+        Assert.Equal("Hijack", await UserNameOf("helen"));
+        Assert.Equal("Retired", await UserNameOf("retired"));
+
+        await using var connection = fixture.CreateConnection();
+        Assert.Equal(["Admin", "Editor"],
+            (await connection.QueryAsync<string>("SELECT RoleId FROM AppUserRole WHERE UserId = N'helen' ORDER BY RoleId")));
+        Assert.Equal(["Admin"],
+            (await connection.QueryAsync<string>("SELECT RoleId FROM AppUserRole WHERE UserId = N'retired'")));
+        Assert.True(await connection.QuerySingleAsync<bool>("SELECT IsActive FROM AppUser WHERE UserId = N'helen'"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("\t\n")]
+    public async Task UpdateProfile_EmptyOrWhitespaceUserName_Returns400AndChangesNothing(string userName)
+    {
+        var response = await (await SignedInClient()).PutAsJsonAsync(ProfileUrl, new { userName });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("海倫", await UserNameOf("helen"));
+    }
+
+    [Fact]
+    public async Task UpdateProfile_MissingOrTooLongUserName_Returns400()
+    {
+        var client = await SignedInClient();
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync(ProfileUrl, new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await client.PutAsJsonAsync(ProfileUrl, new { userName = new string('x', 201) })).StatusCode);
+        Assert.Equal("海倫", await UserNameOf("helen"));
+    }
+
+    [Fact]
+    public async Task UpdateProfile_TrimsUserName()
+    {
+        var response = await (await SignedInClient()).PutAsJsonAsync(ProfileUrl, new { userName = "  Helen  " });
+
+        Assert.Equal("Helen", (await response.Content.ReadFromJsonAsync<ProfileResponse>())!.UserName);
+        Assert.Equal("Helen", await UserNameOf("helen"));
+    }
+
+    [Fact]
+    public async Task UpdateProfile_WithoutToken_Returns401AndChangesNothing()
+    {
+        var response = await _client.PutAsJsonAsync(ProfileUrl, new { userName = "Anon" });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("海倫", await UserNameOf("helen"));
+    }
+
+    [Fact]
+    public async Task UpdateProfile_UserDeletedAfterLogin_Returns404()
+    {
+        var client = await SignedInClient();
+        await Execute("DELETE FROM AppUserRole WHERE UserId = N'helen'; DELETE FROM AppUser WHERE UserId = N'helen'");
+
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsJsonAsync(ProfileUrl, new { userName = "Ghost" })).StatusCode);
+    }
+
     private async Task<string> IssueToken()
     {
         var response = await Login("helen", "abc");

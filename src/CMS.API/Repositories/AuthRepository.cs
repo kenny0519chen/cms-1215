@@ -41,4 +41,14 @@ public class AuthRepository(IDbConnectionFactory connectionFactory) : IAuthRepos
             AccessToken = JwtTokenFactory.Create(appConfig, user.UserId, user.UserName, roleIds),
         };
     }
+
+    public async Task<bool> UpdateUserNameAsync(string userId, string userName, CancellationToken ct = default)
+    {
+        await using var connection = await connectionFactory.OpenAsync(ct);
+        // Touches UserName only; the column collation is case-insensitive, so the UserId is re-checked exactly.
+        var rows = await connection.ExecuteAsync(new CommandDefinition(
+            "UPDATE AppUser SET UserName = @UserName WHERE UserId = @UserId COLLATE Latin1_General_BIN2",
+            new { UserId = userId, UserName = userName }, cancellationToken: ct));
+        return rows > 0;
+    }
 }

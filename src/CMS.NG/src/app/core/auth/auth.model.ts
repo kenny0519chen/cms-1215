@@ -5,6 +5,12 @@ export interface UserProfile {
   accessToken: string;
 }
 
+/** What the profile update returns: the saved identity, without a token. */
+export interface ProfileResponse {
+  userId: string;
+  userName: string;
+}
+
 export interface LoginRequest {
   userId: string;
   password: string;

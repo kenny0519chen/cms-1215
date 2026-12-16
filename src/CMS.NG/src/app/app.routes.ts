@@ -14,6 +14,11 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'courses' },
       {
+        path: 'profile',
+        title: '我的資料',
+        loadComponent: () => import('@features/profile/profile').then((m) => m.Profile),
+      },
+      {
         path: 'app-roles',
         canActivate: [adminGuard],
         loadChildren: () => import('@features/app-roles/app-roles.routes').then((m) => m.appRolesRoutes),

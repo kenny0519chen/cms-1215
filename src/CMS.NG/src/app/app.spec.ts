@@ -122,6 +122,13 @@ describe('App', () => {
       expect(render().querySelector('.topbar')?.textContent).toContain('海倫');
     });
 
+    it('has a My Profile link', () => {
+      const link = render().querySelector('.topbar a.profile-link');
+
+      expect(link?.textContent).toContain('My Profile');
+      expect(link?.getAttribute('href')).toBe('/profile');
+    });
+
     it('logs out: clears session storage and goes to Login', () => {
       const element = render();
       const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);

@@ -10,4 +10,7 @@ public interface IAuthRepository
     /// </summary>
     /// <exception cref="Data.SigningKeyNotConfiguredException">There is no usable signing key.</exception>
     Task<UserProfile?> LoginAsync(LoginRequest request, CancellationToken ct = default);
+
+    /// <summary>Sets UserName of the given user only. Returns false if no such user exists.</summary>
+    Task<bool> UpdateUserNameAsync(string userId, string userName, CancellationToken ct = default);
 }

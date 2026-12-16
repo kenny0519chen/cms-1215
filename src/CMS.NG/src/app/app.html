@@ -46,6 +46,9 @@
   @if (auth.profile(); as profile) {
     <header class="topbar">
       <span class="user"><i class="pi pi-user"></i> {{ profile.userName }}</span>
+      <a class="profile-link" routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <i class="pi pi-id-card"></i> 我的資料 My Profile
+      </a>
       <button type="button" class="logout" (click)="auth.logout()">
         <i class="pi pi-sign-out"></i> 登出
       </button>

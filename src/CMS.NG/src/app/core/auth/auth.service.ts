@@ -3,7 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '@env/environment';
 import { tap } from 'rxjs';
-import { LoginRequest, UserProfile } from './auth.model';
+import { LoginRequest, ProfileResponse, UserProfile } from './auth.model';
 
 /** Session storage (not local storage): the sign-in ends with the tab. */
 export const PROFILE_KEY = 'cms.profile';
@@ -53,6 +53,22 @@ export class AuthService {
       tap((profile) => {
         sessionStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
         this.state.set(profile);
+      }),
+    );
+  }
+
+  /**
+   * Changes the UserName of the signed-in user (the server takes the UserId from the token). On success the
+   * name is refreshed in the app shell and in session storage; the token and the UserId are kept as they are.
+   */
+  updateProfile(userName: string) {
+    return this.http.put<ProfileResponse>(`${environment.apiUrl}/Auth/profile`, { userName }).pipe(
+      tap((saved) => {
+        const current = readProfile();
+        if (!current) return;
+        const next: UserProfile = { ...current, userName: saved.userName };
+        sessionStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+        this.state.set(next);
       }),
     );
   }
