@@ -2,6 +2,9 @@
   <header class="page-header">
     <h1>{{ isEdit() ? '編輯合作廠商' : '新增合作廠商' }}</h1>
     <div class="actions">
+      @if (isEdit() && ready()) {
+        <app-row-audit-badge tableName="Partner" [pkid]="recordPkid()" />
+      }
       <a pButton severity="secondary" routerLink="/partners">
         <i class="pi pi-times" pButtonIcon></i><span pButtonLabel>取消</span>
       </a>

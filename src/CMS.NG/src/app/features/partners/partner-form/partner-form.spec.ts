@@ -8,6 +8,7 @@ import { CISCO, MICROSOFT } from '../partner.fixtures.spec';
 import { Partner } from '../partner.model';
 import { PartnerService } from '../partner.service';
 import { PartnerForm } from './partner-form';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('PartnerForm', () => {
   let service: jasmine.SpyObj<PartnerService>;
@@ -24,6 +25,7 @@ describe('PartnerForm', () => {
     TestBed.configureTestingModule({
       imports: [PartnerForm],
       providers: [
+        provideNoRowAudit(),
         provideRouter([]),
         provideNoopAnimations(),
         { provide: PartnerService, useValue: service },

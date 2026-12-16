@@ -1,6 +1,9 @@
 <header class="page-header">
   <h1>檢視課程</h1>
   <div class="actions">
+    @if (course(); as course) {
+      <app-row-audit-badge tableName="Course" [pkid]="course.pkid" />
+    }
     <a pButton severity="secondary" routerLink="/courses">
       <i class="pi pi-arrow-left" pButtonIcon></i><span pButtonLabel>返回</span>
     </a>

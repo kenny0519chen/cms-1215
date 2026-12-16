@@ -8,6 +8,7 @@ import { of, throwError } from 'rxjs';
 import { ADMIN } from '../app-role.fixtures.spec';
 import { AppRoleService } from '../app-role.service';
 import { AppRoleForm } from './app-role-form';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('AppRoleForm', () => {
   let service: jasmine.SpyObj<AppRoleService>;
@@ -28,6 +29,7 @@ describe('AppRoleForm', () => {
     TestBed.configureTestingModule({
       imports: [AppRoleForm],
       providers: [
+        provideNoRowAudit(),
         provideRouter([]),
         provideNoopAnimations(),
         { provide: AppRoleService, useValue: service },

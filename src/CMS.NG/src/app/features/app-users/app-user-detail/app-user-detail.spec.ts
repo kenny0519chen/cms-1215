@@ -7,6 +7,7 @@ import { of, throwError } from 'rxjs';
 import { HELEN, MILES } from '../app-user.fixtures.spec';
 import { AppUserService } from '../app-user.service';
 import { AppUserDetail } from './app-user-detail';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('AppUserDetail', () => {
   let service: jasmine.SpyObj<AppUserService>;
@@ -16,6 +17,7 @@ describe('AppUserDetail', () => {
     TestBed.configureTestingModule({
       imports: [AppUserDetail],
       providers: [
+        provideNoRowAudit(),
         provideRouter([]),
         provideNoopAnimations(),
         { provide: AppUserService, useValue: service },

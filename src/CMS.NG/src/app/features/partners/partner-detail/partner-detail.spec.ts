@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { MICROSOFT } from '../partner.fixtures.spec';
 import { PartnerService } from '../partner.service';
 import { PartnerDetail } from './partner-detail';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('PartnerDetail', () => {
   let service: jasmine.SpyObj<PartnerService>;
@@ -15,6 +16,7 @@ describe('PartnerDetail', () => {
     TestBed.configureTestingModule({
       imports: [PartnerDetail],
       providers: [
+        provideNoRowAudit(),
         provideRouter([]),
         provideNoopAnimations(),
         { provide: PartnerService, useValue: service },
@@ -37,6 +39,15 @@ describe('PartnerDetail', () => {
     const values = Array.from(element.querySelectorAll('dd')).map((dd) => dd.textContent?.trim());
     expect(values).toEqual(['1', '微軟', 'MS', 'Microsoft 課程', 'Microsoft 原廠', '10', 'ms.png']);
     expect(element.querySelector('a[href="/partners/1/edit"]')).not.toBeNull();
+  });
+
+  it('shows the history badge of the partner', () => {
+    service.getById.and.returnValue(of(MICROSOFT));
+
+    const badge = render().querySelector('app-row-audit-badge');
+
+    expect(badge).not.toBeNull();
+    expect(badge!.textContent).toContain('異動紀錄 History');
   });
 
   it('shows a dash when there is no image', () => {

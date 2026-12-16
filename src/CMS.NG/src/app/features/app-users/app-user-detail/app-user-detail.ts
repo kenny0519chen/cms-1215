@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@core/utils/http-error.util';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { ButtonModule } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { Tag } from 'primeng/tag';
@@ -10,7 +11,7 @@ import { AppUserService } from '../app-user.service';
 
 @Component({
   selector: 'app-app-user-detail',
-  imports: [DatePipe, RouterLink, ButtonModule, Message, Tag],
+  imports: [RowAuditBadge, DatePipe, RouterLink, ButtonModule, Message, Tag],
   templateUrl: './app-user-detail.html',
   styleUrl: './app-user-detail.scss',
 })

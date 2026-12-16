@@ -1,6 +1,9 @@
 <header class="page-header">
   <h1>檢視發布狀態</h1>
   <div class="actions">
+    @if (status(); as status) {
+      <app-row-audit-badge tableName="PublishStatus" [pkid]="status.pkid" />
+    }
     <a pButton severity="secondary" routerLink="/publish-statuses">
       <i class="pi pi-arrow-left" pButtonIcon></i><span pButtonLabel>返回</span>
     </a>

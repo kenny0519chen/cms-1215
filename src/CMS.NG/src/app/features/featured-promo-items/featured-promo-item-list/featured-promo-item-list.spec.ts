@@ -9,6 +9,7 @@ import { CENTERS, GOOGLE, MONDAY_1, N8N, SUNDAY_3 } from '../featured-promo-item
 import { FeaturedPromoItem } from '../featured-promo-item.model';
 import { FeaturedPromoItemService } from '../featured-promo-item.service';
 import { FeaturedPromoItemList } from './featured-promo-item-list';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('FeaturedPromoItemList', () => {
   const FILTERS_KEY = 'featured-promo-item-list-filters';
@@ -39,6 +40,7 @@ describe('FeaturedPromoItemList', () => {
     TestBed.configureTestingModule({
       imports: [FeaturedPromoItemList],
       providers: [
+        provideNoRowAudit(),
         provideNoopAnimations(),
         ConfirmationService,
         { provide: FeaturedPromoItemService, useValue: service },
@@ -277,7 +279,7 @@ describe('FeaturedPromoItemList', () => {
     await render();
     await click(button(0, 1, '編輯'));
 
-    await click(fixture.nativeElement.querySelector('form button[type="button"]'));
+    await click(fixture.nativeElement.querySelector('form .form-actions button[type="button"]'));
 
     expect(all('form').length).toBe(0);
     expect(service.update).not.toHaveBeenCalled();

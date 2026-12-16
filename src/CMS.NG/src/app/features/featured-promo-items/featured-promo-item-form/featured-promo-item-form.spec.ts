@@ -7,6 +7,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { GOOGLE, MONDAY_1, N8N } from '../featured-promo-item.fixtures.spec';
 import { FeaturedPromoItemContent } from '../featured-promo-item.model';
 import { FeaturedPromoItemForm } from './featured-promo-item-form';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('FeaturedPromoItemForm', () => {
   let lookups: jasmine.SpyObj<LookupService>;
@@ -21,6 +22,7 @@ describe('FeaturedPromoItemForm', () => {
     TestBed.configureTestingModule({
       imports: [FeaturedPromoItemForm],
       providers: [
+        provideNoRowAudit(),
         provideNoopAnimations(),
         { provide: LookupService, useValue: lookups },
         { provide: MessageService, useValue: messages },

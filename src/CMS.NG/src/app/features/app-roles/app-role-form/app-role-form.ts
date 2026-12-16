@@ -3,6 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { LookupService } from '@core/services/lookup.service';
 import { httpErrorMessage } from '@core/utils/http-error.util';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { InputNumber } from 'primeng/inputnumber';
@@ -15,7 +16,7 @@ import { AppRoleService } from '../app-role.service';
 
 @Component({
   selector: 'app-app-role-form',
-  imports: [ReactiveFormsModule, RouterLink, ButtonModule, InputNumber, InputText, Message, MultiSelect],
+  imports: [RowAuditBadge, ReactiveFormsModule, RouterLink, ButtonModule, InputNumber, InputText, Message, MultiSelect],
   templateUrl: './app-role-form.html',
   styleUrl: './app-role-form.scss',
 })

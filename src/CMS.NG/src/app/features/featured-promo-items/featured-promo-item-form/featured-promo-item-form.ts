@@ -1,6 +1,7 @@
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { LookupService, PromotionLookup } from '@core/services/lookup.service';
 import { httpErrorMessage } from '@core/utils/http-error.util';
 import { MessageService } from 'primeng/api';
@@ -23,7 +24,7 @@ const promotionFound = ({ value }: AbstractControl) =>
 /** The inline form of one slot. The list saves the submitted content, because it knows the date, center and slot. */
 @Component({
   selector: 'app-featured-promo-item-form',
-  imports: [ReactiveFormsModule, AutoComplete, ButtonModule, InputText],
+  imports: [RowAuditBadge, ReactiveFormsModule, AutoComplete, ButtonModule, InputText],
   templateUrl: './featured-promo-item-form.html',
   styleUrl: './featured-promo-item-form.scss',
 })
@@ -33,6 +34,8 @@ export class FeaturedPromoItemForm implements OnInit {
 
   /** Existing or pasted values; null starts with an empty form. */
   readonly content = input<FeaturedPromoItemContent | null>(null);
+  /** The pkid of an existing item, for its history badge; 0 when adding or pasting. */
+  readonly pkid = input(0);
   readonly saving = input(false);
   readonly submitted = output<FeaturedPromoItemContent>();
   readonly cancelled = output<void>();

@@ -1,6 +1,9 @@
 <header class="page-header">
   <h1>檢視角色</h1>
   <div class="actions">
+    @if (role(); as role) {
+      <app-row-audit-badge tableName="AppRole" [pkid]="role.pkid" />
+    }
     <a pButton severity="secondary" routerLink="/app-roles">
       <i class="pi pi-arrow-left" pButtonIcon></i><span pButtonLabel>返回</span>
     </a>

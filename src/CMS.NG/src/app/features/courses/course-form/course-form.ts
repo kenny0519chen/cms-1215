@@ -9,6 +9,7 @@ import {
 } from '@core/services/lookup.service';
 import { parseDateString, toDateString } from '@core/utils/date.util';
 import { httpErrorMessage } from '@core/utils/http-error.util';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DatePicker } from 'primeng/datepicker';
@@ -39,6 +40,7 @@ const orNull = (text: string) => text.trim() || null;
 @Component({
   selector: 'app-course-form',
   imports: [
+    RowAuditBadge,
     ReactiveFormsModule,
     RouterLink,
     ButtonModule,
@@ -63,6 +65,9 @@ export class CourseForm implements OnInit {
   /** pkid, bound from the route; undefined when adding. */
   readonly id = input<string>();
   readonly isEdit = computed(() => this.id() !== undefined);
+
+  /** The pkid of the record being edited, for its history badge. */
+  readonly recordPkid = computed(() => Number(this.id()));
 
   readonly partners = signal<PartnerLookup[]>([]);
   readonly courseGroups = signal<CourseGroupLookup[]>([]);

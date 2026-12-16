@@ -10,6 +10,7 @@ import { of, throwError } from 'rxjs';
 import { HELEN } from '../app-user.fixtures.spec';
 import { AppUserService } from '../app-user.service';
 import { AppUserForm } from './app-user-form';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('AppUserForm', () => {
   let service: jasmine.SpyObj<AppUserService>;
@@ -33,6 +34,7 @@ describe('AppUserForm', () => {
     TestBed.configureTestingModule({
       imports: [AppUserForm],
       providers: [
+        provideNoRowAudit(),
         provideRouter([]),
         provideNoopAnimations(),
         { provide: AppUserService, useValue: service },

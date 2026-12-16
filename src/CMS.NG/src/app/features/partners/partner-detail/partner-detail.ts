@@ -1,6 +1,7 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@core/utils/http-error.util';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { ButtonModule } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { Partner } from '../partner.model';
@@ -8,7 +9,7 @@ import { PartnerService } from '../partner.service';
 
 @Component({
   selector: 'app-partner-detail',
-  imports: [RouterLink, ButtonModule, Message],
+  imports: [RowAuditBadge, RouterLink, ButtonModule, Message],
   templateUrl: './partner-detail.html',
   styleUrl: './partner-detail.scss',
 })

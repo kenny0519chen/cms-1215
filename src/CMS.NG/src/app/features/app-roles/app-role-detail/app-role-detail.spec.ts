@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { ADMIN } from '../app-role.fixtures.spec';
 import { AppRoleService } from '../app-role.service';
 import { AppRoleDetail } from './app-role-detail';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('AppRoleDetail', () => {
   let service: jasmine.SpyObj<AppRoleService>;
@@ -15,6 +16,7 @@ describe('AppRoleDetail', () => {
     TestBed.configureTestingModule({
       imports: [AppRoleDetail],
       providers: [
+        provideNoRowAudit(),
         provideRouter([]),
         provideNoopAnimations(),
         { provide: AppRoleService, useValue: service },

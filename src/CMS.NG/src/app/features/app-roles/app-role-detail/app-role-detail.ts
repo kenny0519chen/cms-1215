@@ -1,6 +1,7 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@core/utils/http-error.util';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { ButtonModule } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { Tag } from 'primeng/tag';
@@ -9,7 +10,7 @@ import { AppRoleService } from '../app-role.service';
 
 @Component({
   selector: 'app-app-role-detail',
-  imports: [RouterLink, ButtonModule, Message, Tag],
+  imports: [RowAuditBadge, RouterLink, ButtonModule, Message, Tag],
   templateUrl: './app-role-detail.html',
   styleUrl: './app-role-detail.scss',
 })

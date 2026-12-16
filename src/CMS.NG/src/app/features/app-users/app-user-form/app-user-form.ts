@@ -5,6 +5,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { LookupService } from '@core/services/lookup.service';
 import { escapeHtml } from '@core/utils/html.util';
 import { httpErrorMessage } from '@core/utils/http-error.util';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
@@ -17,7 +18,7 @@ import { AppUserService } from '../app-user.service';
 
 @Component({
   selector: 'app-app-user-form',
-  imports: [ReactiveFormsModule, RouterLink, ButtonModule, Checkbox, InputText, Message, MultiSelect],
+  imports: [RowAuditBadge, ReactiveFormsModule, RouterLink, ButtonModule, Checkbox, InputText, Message, MultiSelect],
   templateUrl: './app-user-form.html',
   styleUrl: './app-user-form.scss',
 })

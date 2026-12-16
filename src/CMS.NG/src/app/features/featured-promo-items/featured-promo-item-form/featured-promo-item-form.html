@@ -1,4 +1,7 @@
 <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+  @if (pkid() > 0) {
+    <div class="audit"><app-row-audit-badge tableName="FeaturedPromoItem" [pkid]="pkid()" /></div>
+  }
   <div class="field">
     <label for="promotion">促銷代碼 PromoCode <span class="required">*</span></label>
     <p-autocomplete

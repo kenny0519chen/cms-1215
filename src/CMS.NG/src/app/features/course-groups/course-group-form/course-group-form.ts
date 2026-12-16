@@ -2,6 +2,7 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@core/utils/http-error.util';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
@@ -18,7 +19,7 @@ const requiredText = (maxLength: number) => [
 
 @Component({
   selector: 'app-course-group-form',
-  imports: [ReactiveFormsModule, RouterLink, ButtonModule, InputText, Message],
+  imports: [RowAuditBadge, ReactiveFormsModule, RouterLink, ButtonModule, InputText, Message],
   templateUrl: './course-group-form.html',
 })
 export class CourseGroupForm implements OnInit {
@@ -29,6 +30,9 @@ export class CourseGroupForm implements OnInit {
   /** pkid, bound from the route; undefined when adding. */
   readonly id = input<string>();
   readonly isEdit = computed(() => this.id() !== undefined);
+
+  /** The pkid of the record being edited, for its history badge. */
+  readonly recordPkid = computed(() => Number(this.id()));
 
   /** Saving stays disabled until the courseGroup has loaded, so that a partial form can never overwrite data. */
   readonly ready = signal(false);

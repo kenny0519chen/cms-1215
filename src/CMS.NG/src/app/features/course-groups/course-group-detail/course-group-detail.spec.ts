@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { MICROSOFT } from '../course-group.fixtures.spec';
 import { CourseGroupService } from '../course-group.service';
 import { CourseGroupDetail } from './course-group-detail';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('CourseGroupDetail', () => {
   let service: jasmine.SpyObj<CourseGroupService>;
@@ -15,6 +16,7 @@ describe('CourseGroupDetail', () => {
     TestBed.configureTestingModule({
       imports: [CourseGroupDetail],
       providers: [
+        provideNoRowAudit(),
         provideRouter([]),
         provideNoopAnimations(),
         { provide: CourseGroupService, useValue: service },

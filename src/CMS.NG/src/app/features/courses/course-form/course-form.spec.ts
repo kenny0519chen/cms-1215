@@ -9,6 +9,7 @@ import { AZURE, CCNA, GROUP_LOOKUP, PARTNER_LOOKUP, STATUS_LOOKUP } from '../cou
 import { Course, CourseRequest } from '../course.model';
 import { CourseService } from '../course.service';
 import { CourseForm } from './course-form';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('CourseForm', () => {
   let service: jasmine.SpyObj<CourseService>;
@@ -62,6 +63,7 @@ describe('CourseForm', () => {
     TestBed.configureTestingModule({
       imports: [CourseForm],
       providers: [
+        provideNoRowAudit(),
         provideRouter([]),
         provideNoopAnimations(),
         { provide: CourseService, useValue: service },

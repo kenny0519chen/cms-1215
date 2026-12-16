@@ -1,6 +1,7 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@core/utils/http-error.util';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { ButtonModule } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { CourseGroup } from '../course-group.model';
@@ -8,7 +9,7 @@ import { CourseGroupService } from '../course-group.service';
 
 @Component({
   selector: 'app-course-group-detail',
-  imports: [RouterLink, ButtonModule, Message],
+  imports: [RowAuditBadge, RouterLink, ButtonModule, Message],
   templateUrl: './course-group-detail.html',
   styleUrl: './course-group-detail.scss',
 })

@@ -2,6 +2,7 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@core/utils/http-error.util';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
@@ -14,7 +15,7 @@ import { PublishStatusService } from '../publish-status.service';
 
 @Component({
   selector: 'app-publish-status-form',
-  imports: [ReactiveFormsModule, RouterLink, ButtonModule, Checkbox, InputNumber, InputText, Message],
+  imports: [RowAuditBadge, ReactiveFormsModule, RouterLink, ButtonModule, Checkbox, InputNumber, InputText, Message],
   templateUrl: './publish-status-form.html',
   styleUrl: './publish-status-form.scss',
 })
@@ -26,6 +27,9 @@ export class PublishStatusForm implements OnInit {
   /** pkid, bound from the route; undefined when adding. */
   readonly id = input<string>();
   readonly isEdit = computed(() => this.id() !== undefined);
+
+  /** The pkid of the record being edited, for its history badge. */
+  readonly recordPkid = computed(() => Number(this.id()));
 
   /** Saving stays disabled until the status has loaded, so that a partial form can never overwrite data. */
   readonly ready = signal(false);

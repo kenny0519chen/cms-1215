@@ -7,6 +7,7 @@ import { of, throwError } from 'rxjs';
 import { AZURE, CCNA } from '../course.fixtures.spec';
 import { CourseService } from '../course.service';
 import { CourseDetail } from './course-detail';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('CourseDetail', () => {
   let service: jasmine.SpyObj<CourseService>;
@@ -15,7 +16,8 @@ describe('CourseDetail', () => {
     service = jasmine.createSpyObj<CourseService>('CourseService', ['getById']);
     TestBed.configureTestingModule({
       imports: [CourseDetail],
-      providers: [provideRouter([]), provideNoopAnimations(), { provide: CourseService, useValue: service }],
+      providers: [
+        provideNoRowAudit(),provideRouter([]), provideNoopAnimations(), { provide: CourseService, useValue: service }],
     });
   });
 

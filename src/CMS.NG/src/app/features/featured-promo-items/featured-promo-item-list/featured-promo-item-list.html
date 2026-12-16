@@ -31,6 +31,7 @@
           @if (isEditing(day.date, row.slot)) {
             <app-featured-promo-item-form
               class="slot-form"
+              [pkid]="editing()!.pkid"
               [content]="editing()!.content"
               [saving]="busy()"
               (submitted)="save($event)"

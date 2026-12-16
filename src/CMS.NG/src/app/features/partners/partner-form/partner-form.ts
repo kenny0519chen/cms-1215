@@ -2,6 +2,7 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@core/utils/http-error.util';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { InputNumber } from 'primeng/inputnumber';
@@ -22,7 +23,7 @@ const ASCII = Validators.pattern(/^[ -~]*$/);
 
 @Component({
   selector: 'app-partner-form',
-  imports: [ReactiveFormsModule, RouterLink, ButtonModule, InputNumber, InputText, Message],
+  imports: [RowAuditBadge, ReactiveFormsModule, RouterLink, ButtonModule, InputNumber, InputText, Message],
   templateUrl: './partner-form.html',
 })
 export class PartnerForm implements OnInit {
@@ -36,6 +37,9 @@ export class PartnerForm implements OnInit {
   /** pkid, bound from the route; undefined when adding. */
   readonly id = input<string>();
   readonly isEdit = computed(() => this.id() !== undefined);
+
+  /** The pkid of the record being edited, for its history badge. */
+  readonly recordPkid = computed(() => Number(this.id()));
 
   /** Saving stays disabled until the partner has loaded, so that a partial form can never overwrite data. */
   readonly ready = signal(false);

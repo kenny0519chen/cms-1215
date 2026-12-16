@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { DRAFT } from '../publish-status.fixtures.spec';
 import { PublishStatusService } from '../publish-status.service';
 import { PublishStatusDetail } from './publish-status-detail';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('PublishStatusDetail', () => {
   let service: jasmine.SpyObj<PublishStatusService>;
@@ -15,6 +16,7 @@ describe('PublishStatusDetail', () => {
     TestBed.configureTestingModule({
       imports: [PublishStatusDetail],
       providers: [
+        provideNoRowAudit(),
         provideRouter([]),
         provideNoopAnimations(),
         { provide: PublishStatusService, useValue: service },

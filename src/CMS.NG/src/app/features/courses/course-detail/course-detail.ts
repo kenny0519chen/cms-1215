@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@core/utils/http-error.util';
+import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { ButtonModule } from 'primeng/button';
 import { Message } from 'primeng/message';
 import QRCode from 'qrcode';
@@ -10,7 +11,7 @@ import { CourseService } from '../course.service';
 
 @Component({
   selector: 'app-course-detail',
-  imports: [DecimalPipe, RouterLink, ButtonModule, Message],
+  imports: [RowAuditBadge, DecimalPipe, RouterLink, ButtonModule, Message],
   templateUrl: './course-detail.html',
   styleUrl: './course-detail.scss',
 })

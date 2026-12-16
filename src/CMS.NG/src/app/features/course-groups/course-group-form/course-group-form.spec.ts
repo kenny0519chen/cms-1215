@@ -8,6 +8,7 @@ import { MICROSOFT } from '../course-group.fixtures.spec';
 import { CourseGroup } from '../course-group.model';
 import { CourseGroupService } from '../course-group.service';
 import { CourseGroupForm } from './course-group-form';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 
 describe('CourseGroupForm', () => {
   let service: jasmine.SpyObj<CourseGroupService>;
@@ -24,6 +25,7 @@ describe('CourseGroupForm', () => {
     TestBed.configureTestingModule({
       imports: [CourseGroupForm],
       providers: [
+        provideNoRowAudit(),
         provideRouter([]),
         provideNoopAnimations(),
         { provide: CourseGroupService, useValue: service },
