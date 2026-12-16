@@ -29,7 +29,7 @@ The frontend's API URL comes from `src/environments/`; there is no dev proxy.
 
 ## Backend test database
 
-Tests run the real API against a throwaway `CMS_Test_*` database built from `database/auth.sql` (or the script an `ApiFixture` subclass names), dropped afterwards. They need SQL Server: `.\SQLEXPRESS`, or the server in `CMS_TEST_SERVER`.
+Tests run the real API against a throwaway `CMS_Test_*` database built from `database/auth.sql` (or the scripts an `ApiFixture` subclass names), dropped afterwards. They need SQL Server: `.\SQLEXPRESS`, or the server in `CMS_TEST_SERVER`.
 
 The fixture also seeds `SysConfig` `appConfig` with a signing key, so a test that rewrites that row must keep `symmetricSecurityKey` in it or its own requests get 401.
 
