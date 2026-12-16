@@ -169,6 +169,41 @@ public class MenuRepository(IDbConnectionFactory connectionFactory, RowAuditWrit
         return MenuItemChange.Done;
     }
 
+    public async Task<IEnumerable<int>?> GetGrantsAsync(string roleId, CancellationToken ct = default)
+    {
+        await using var connection = await connectionFactory.OpenAsync(ct);
+        var exists = await connection.ExecuteScalarAsync<int>(new CommandDefinition(
+            "SELECT COUNT(*) FROM AppRole WHERE RoleId = @roleId", new { roleId }, cancellationToken: ct));
+        if (exists == 0) return null;
+
+        return await connection.QueryAsync<int>(new CommandDefinition(
+            "SELECT MenuItemId FROM MenuItemRole WHERE RoleId = @roleId ORDER BY MenuItemId",
+            new { roleId }, cancellationToken: ct));
+    }
+
+    public async Task<bool> SaveGrantsAsync(
+        string roleId, IReadOnlyCollection<int> menuItemIds, CancellationToken ct = default)
+    {
+        await using var connection = await connectionFactory.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        // The lock makes two saves for one role take turns, and keeps the role from being deleted meanwhile.
+        var storedRoleId = await connection.QuerySingleOrDefaultAsync<string>(new CommandDefinition(
+            "SELECT RoleId FROM AppRole WITH (UPDLOCK, HOLDLOCK) WHERE RoleId = @roleId",
+            new { roleId }, transaction, cancellationToken: ct));
+        if (storedRoleId is null) return false;
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "DELETE FROM MenuItemRole WHERE RoleId = @storedRoleId",
+            new { storedRoleId }, transaction, cancellationToken: ct));
+        await connection.ExecuteAsync(new CommandDefinition(
+            "INSERT INTO MenuItemRole (MenuItemId, RoleId) VALUES (@menuItemId, @storedRoleId)",
+            menuItemIds.Distinct().Select(menuItemId => new { menuItemId, storedRoleId }),
+            transaction, cancellationToken: ct));
+        await transaction.CommitAsync(ct);
+        return true;
+    }
+
     private static string RouteOf(AuditRow item) => (string)item.Single(c => c.Key == "Route").Value!;
 
     private static bool IsMenuEditor(AuditRow item) =>

@@ -40,6 +40,12 @@ export const routes: Routes = [
         loadChildren: () => import('@features/menus/menus.routes').then((m) => m.menusRoutes),
       },
       {
+        path: 'menu-permissions',
+        canActivate: [adminGuard],
+        loadChildren: () =>
+          import('@features/menus/menu-permissions.routes').then((m) => m.menuPermissionsRoutes),
+      },
+      {
         path: 'partners',
         loadChildren: () => import('@features/partners/partners.routes').then((m) => m.partnersRoutes),
       },

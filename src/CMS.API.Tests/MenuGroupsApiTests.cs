@@ -34,7 +34,7 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
 
         Assert.Equal(["Empty", "Admin", "Course", "Home"], tree.Select(g => g.LabelEn));
         Assert.Empty(tree[0].Items);
-        Assert.Equal(["/app-roles", "/app-users", "/publish-statuses", "/menus"], tree[1].Items.Select(i => i.Route));
+        Assert.Equal(["/app-roles", "/app-users", "/publish-statuses", "/menus", "/menu-permissions"], tree[1].Items.Select(i => i.Route));
     }
 
     [Theory]
@@ -135,7 +135,7 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
         Assert.Equal("此群組仍有選單項目，無法刪除。", problem!.Detail);
-        Assert.Equal(4, (await GetTree()).Single(g => g.Pkid == 1).Items.Count);
+        Assert.Equal(5, (await GetTree()).Single(g => g.Pkid == 1).Items.Count);
         Assert.Empty(await History(1));
     }
 

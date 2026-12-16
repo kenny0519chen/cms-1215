@@ -46,4 +46,13 @@ public interface IMenuRepository
 
     /// <summary>Removes the item and its role grants.</summary>
     Task<MenuItemChange> DeleteItemAsync(int pkid, CancellationToken ct = default);
+
+    /// <summary>The pkids of the items granted to the role; null when there is no such role.</summary>
+    Task<IEnumerable<int>?> GetGrantsAsync(string roleId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Replaces the role's grants; false when there is no such role. An item that does not exist fails on the
+    /// foreign key and nothing changes. Grants are n-n links, so no audit row is written.
+    /// </summary>
+    Task<bool> SaveGrantsAsync(string roleId, IReadOnlyCollection<int> menuItemIds, CancellationToken ct = default);
 }

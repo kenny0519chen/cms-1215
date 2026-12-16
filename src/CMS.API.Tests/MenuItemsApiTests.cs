@@ -22,7 +22,7 @@ public class MenuItemsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFi
         await using var connection = fixture.CreateConnection();
         await connection.ExecuteAsync("""
             DELETE FROM MenuItemRole;
-            DELETE FROM MenuItem WHERE pkid > 8;
+            DELETE FROM MenuItem WHERE pkid > 9;
             DELETE FROM RowAudit;
             """);
     }

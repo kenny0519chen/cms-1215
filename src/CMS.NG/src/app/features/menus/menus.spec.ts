@@ -294,6 +294,7 @@ describe('Menu editor', () => {
         '使用者 AppUser /app-users（限 Admin）',
         '發布狀態 PublishStatus /publish-statuses（限 Admin）',
         '選單管理 Menu /menus（限 Admin）',
+        '選單授權 Menu Permission /menu-permissions（限 Admin）',
         '合作廠商 Partner /partners',
         '課程群組 Course Group /course-groups',
         '課程 Course /courses',

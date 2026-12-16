@@ -12,6 +12,7 @@ export const APP_PAGES: AppPage[] = [
   { route: '/app-users', name: '使用者 AppUser', adminOnly: true },
   { route: '/publish-statuses', name: '發布狀態 PublishStatus', adminOnly: true },
   { route: '/menus', name: '選單管理 Menu', adminOnly: true },
+  { route: '/menu-permissions', name: '選單授權 Menu Permission', adminOnly: true },
   { route: '/partners', name: '合作廠商 Partner', adminOnly: false },
   { route: '/course-groups', name: '課程群組 Course Group', adminOnly: false },
   { route: '/courses', name: '課程 Course', adminOnly: false },

@@ -55,5 +55,6 @@ INSERT INTO MenuItem (MenuGroupId, LabelZh, LabelEn, Route, Icon, SortOrder, IsP
 	(@course, N'合作廠商', N'Partner', '/partners', 'pi pi-building', 1, 1),
 	(@course, N'課程群組', N'Course Group', '/course-groups', 'pi pi-sitemap', 2, 1),
 	(@course, N'課程', N'Course', '/courses', 'pi pi-graduation-cap', 3, 1),
-	(@home, N'上稿作業', N'FeaturedPromoItem', '/featured-promo-items', 'pi pi-megaphone', 1, 1);
+	(@home, N'上稿作業', N'FeaturedPromoItem', '/featured-promo-items', 'pi pi-megaphone', 1, 1),
+	(@admin, N'選單授權', N'Menu Permission', '/menu-permissions', 'pi pi-lock', 5, 0);
 GO

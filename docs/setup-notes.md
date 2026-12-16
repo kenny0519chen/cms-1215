@@ -26,6 +26,8 @@ The frontend's API URL comes from `src/environments/`; there is no dev proxy.
 - `database/menu.sql` creates `MenuGroup`, `MenuItem` and `MenuItemRole` and seeds the menu. Run it once, by hand, on a database that has `AppRole`. Without these tables `GET /api/menu` fails and the sidebar stays empty.
 - `Admin` sees every item. Others see items with `IsPublic = 1` plus those granted to their roles in `MenuItemRole`.
 - Admins maintain the groups and items on `/menus` (選單管理 Menu, `/api/menu-groups`, `/api/menu-items`). A database whose menu tables were created before that page was seeded needs its `MenuItem` row (route `/menus`) from `menu.sql` inserted by hand.
+- Admins grant items to roles on `/menu-permissions` (選單授權 Menu Permission, `/api/menu-permissions/{roleId}`). A database whose menu tables were created before that page was seeded needs its `MenuItem` row (route `/menu-permissions`) from `menu.sql` inserted by hand. Grants of Admin-only pages are blocked by the UI only.
+- Deleting an AppRole removes its grants, so it needs the menu tables: without `menu.sql` the delete fails. Tests that delete roles use `MenuApiFixture`.
 - The route picker offers the pages in `src/CMS.NG/src/app/core/menu/app-pages.ts`; add every new page there, with `adminOnly` matching its route guard. Only the UI stops an Admin-only page from being visible to all.
 - The server refuses to delete or re-route the `/menus` item.
 - The menu only controls what is shown; API authorization and route guards do not read it.
@@ -50,8 +52,8 @@ The fixture also seeds `SysConfig` `appConfig` with a signing key, so a test tha
 ## Authentication
 
 - `POST /api/auth/login` is the only anonymous endpoint; every other controller requires `Authorization: Bearer <token>` (401 otherwise). Tokens are validated with `symmetricSecurityKey` of SysConfig `appConfig`, read on each request.
-- Frontend: profile is kept in session storage (`cms.profile`); `core/auth` holds the service, interceptor and route guard. `adminGuard` sends other users away from `/app-roles`, `/app-users`, `/publish-statuses` and `/menus`. The default route is `/courses`.
-- Roles: `AppRolesController`, `AppUsersController`, `PublishStatusesController`, `MenuGroupsController` and `MenuItemsController` require the `Admin` role (403 otherwise); other controllers, including `LookupsController`, only require a signed-in user. `POST /api/auth/reset-password` (reset an AppUser to the SysConfig `defaultPassword`) is also Admin-only; it takes just the UserId and returns 204 with no body.
+- Frontend: profile is kept in session storage (`cms.profile`); `core/auth` holds the service, interceptor and route guard. `adminGuard` sends other users away from `/app-roles`, `/app-users`, `/publish-statuses`, `/menus` and `/menu-permissions`. The default route is `/courses`.
+- Roles: `AppRolesController`, `AppUsersController`, `PublishStatusesController`, `MenuGroupsController`, `MenuItemsController` and `MenuPermissionsController` require the `Admin` role (403 otherwise); other controllers, including `LookupsController`, only require a signed-in user. `POST /api/auth/reset-password` (reset an AppUser to the SysConfig `defaultPassword`) is also Admin-only; it takes just the UserId and returns 204 with no body.
 - Backend tests: `ApiFixture.CreateAuthenticatedClient()` sends a valid token with the `Admin` role (`ApiFixture.CreateToken(roles)` for other roles); use `fixture.CreateClient()` to test anonymous access.
 
 ## Not implemented
