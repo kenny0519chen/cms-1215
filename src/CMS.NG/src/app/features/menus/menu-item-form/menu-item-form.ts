@@ -10,19 +10,29 @@ import { httpErrorMessage, showHttpError } from '@core/utils/http-error.util';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
-import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Select } from 'primeng/select';
 import { forkJoin, Observable, of } from 'rxjs';
-import { MENU_ICONS } from '../menu-icons';
+import { LABEL_RULES, showError } from '../menu-form';
 import { MenuGroupService } from '../menu-group.service';
+import { MenuIconField } from '../menu-icon-field/menu-icon-field';
 import { MenuItemService } from '../menu-item.service';
+import { MenuLabelField } from '../menu-label-field/menu-label-field';
 
 @Component({
   selector: 'app-menu-item-form',
-  imports: [RowAuditBadge, ReactiveFormsModule, RouterLink, ButtonModule, Checkbox, InputText, Message, Select],
+  imports: [
+    RowAuditBadge,
+    ReactiveFormsModule,
+    RouterLink,
+    ButtonModule,
+    Checkbox,
+    Message,
+    Select,
+    MenuIconField,
+    MenuLabelField,
+  ],
   templateUrl: './menu-item-form.html',
-  styleUrl: '../menu-group-form/menu-group-form.scss',
 })
 export class MenuItemForm implements OnInit {
   private readonly service = inject(MenuItemService);
@@ -37,8 +47,6 @@ export class MenuItemForm implements OnInit {
 
   /** The pkid of the record being edited, for its history badge. */
   readonly recordPkid = computed(() => Number(this.id()));
-
-  readonly icons = MENU_ICONS;
   readonly pages = APP_PAGES.map((page) => ({
     route: page.route,
     label: `${page.name} ${page.route}${page.adminOnly ? '（限 Admin）' : ''}`,
@@ -51,12 +59,9 @@ export class MenuItemForm implements OnInit {
   readonly error = signal<string | null>(null);
 
   private readonly builder = inject(NonNullableFormBuilder);
-  /** A label: not blank, and no longer than the column. */
-  private readonly labelRules = [Validators.required, Validators.maxLength(50), Validators.pattern(/\S/)];
-
   readonly form = this.builder.group({
-    labelZh: ['', this.labelRules],
-    labelEn: ['', this.labelRules],
+    labelZh: ['', LABEL_RULES],
+    labelEn: ['', LABEL_RULES],
     route: ['', Validators.required],
     icon: ['', Validators.required],
     menuGroupId: new FormControl<number | null>(null, Validators.required),
@@ -81,17 +86,15 @@ export class MenuItemForm implements OnInit {
     forkJoin({ groups: this.groupService.getAll(), item: item$ }).subscribe({
       next: ({ groups, item }) => {
         this.groups.set(groups.map((g) => ({ pkid: g.pkid, label: `${g.labelZh} ${g.labelEn}` })));
-        if (item) this.form.patchValue(item);
+        // A stored item can carry the flag although its page is Admin-only; patching would tick the box again.
+        if (item) this.form.patchValue({ ...item, isPublic: item.isPublic && !isAdminOnlyPage(item.route) });
         this.ready.set(true);
       },
       error: (error) => this.error.set(httpErrorMessage(error)),
     });
   }
 
-  showError(name: keyof typeof this.form.controls): boolean {
-    const control = this.form.controls[name];
-    return control.invalid && control.touched;
-  }
+  protected readonly showError = showError;
 
   save(): void {
     this.form.markAllAsTouched();

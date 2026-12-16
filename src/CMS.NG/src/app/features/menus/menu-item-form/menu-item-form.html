@@ -17,20 +17,8 @@
   } @else {
     <section class="card">
       <h2>項目資料</h2>
-      <div class="field">
-        <label for="labelZh">中文名稱 <span class="required">*</span></label>
-        <input pInputText id="labelZh" formControlName="labelZh" />
-        @if (showError('labelZh')) {
-          <small class="error">必填，最多 50 字。</small>
-        }
-      </div>
-      <div class="field">
-        <label for="labelEn">英文名稱 <span class="required">*</span></label>
-        <input pInputText id="labelEn" formControlName="labelEn" />
-        @if (showError('labelEn')) {
-          <small class="error">必填，最多 50 字。</small>
-        }
-      </div>
+      <app-menu-label-field [control]="form.controls.labelZh" inputId="labelZh" label="中文名稱" />
+      <app-menu-label-field [control]="form.controls.labelEn" inputId="labelEn" label="英文名稱" />
       <div class="field">
         <label for="route">路由 <span class="required">*</span></label>
         <p-select
@@ -42,30 +30,11 @@
           placeholder="請選擇頁面"
           [fluid]="true"
         />
-        @if (showError('route')) {
+        @if (showError(form.controls.route)) {
           <small class="error">請選擇路由。</small>
         }
       </div>
-      <div class="field">
-        <label for="icon">圖示 <span class="required">*</span></label>
-        <div class="icon-field">
-          <i class="icon-preview {{ form.controls.icon.value }}" aria-hidden="true"></i>
-          <p-select
-            inputId="icon"
-            formControlName="icon"
-            [options]="icons"
-            [filter]="true"
-            placeholder="請選擇圖示"
-            [fluid]="true"
-          >
-            <ng-template #selectedItem let-icon><i [class]="icon"></i> {{ icon }}</ng-template>
-            <ng-template #item let-icon><i [class]="icon"></i>&nbsp;{{ icon }}</ng-template>
-          </p-select>
-        </div>
-        @if (showError('icon')) {
-          <small class="error">請選擇圖示。</small>
-        }
-      </div>
+      <app-menu-icon-field [control]="form.controls.icon" />
       <div class="field">
         <label for="menuGroupId">所屬群組 <span class="required">*</span></label>
         <p-select
@@ -77,7 +46,7 @@
           placeholder="請選擇群組"
           [fluid]="true"
         />
-        @if (showError('menuGroupId')) {
+        @if (showError(form.controls.menuGroupId)) {
           <small class="error">請選擇群組。</small>
         }
       </div>

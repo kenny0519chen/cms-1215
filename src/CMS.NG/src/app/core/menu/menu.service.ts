@@ -5,6 +5,7 @@ import { showHttpError } from '@core/utils/http-error.util';
 import { environment } from '@env/environment';
 import { MessageService } from 'primeng/api';
 import { Subscription } from 'rxjs';
+import { isAdminOnlyPage } from './app-pages';
 import { MenuGroup } from './menu.model';
 
 /** The sidebar menu of the signed-in user. It loads at sign-in and empties at sign-out. */
@@ -12,16 +13,26 @@ import { MenuGroup } from './menu.model';
 export class MenuService {
   private readonly http = inject(HttpClient);
   private readonly messages = inject(MessageService);
+  private readonly auth = inject(AuthService);
 
   private readonly state = signal<MenuGroup[]>([]);
   private request?: Subscription;
 
-  readonly groups = this.state.asReadonly();
+  /**
+   * The menu to show. A granted item can later be re-routed to an Admin-only page, and only the frontend knows
+   * which pages those are, so they are dropped here for everyone else, along with groups left empty.
+   */
+  readonly groups = computed(() => {
+    const groups = this.state();
+    if (this.auth.isAdmin()) return groups;
+    return groups
+      .map((group) => ({ ...group, items: group.items.filter((item) => !isAdminOnlyPage(item.route)) }))
+      .filter((group) => group.items.length > 0);
+  });
 
   constructor() {
-    const auth = inject(AuthService);
     // Keyed on the token, so that renaming the user does not reload the menu.
-    const token = computed(() => auth.profile()?.accessToken);
+    const token = computed(() => this.auth.profile()?.accessToken);
     effect(() => {
       const signedIn = token() !== undefined;
       untracked(() => (signedIn ? this.load() : this.clear()));

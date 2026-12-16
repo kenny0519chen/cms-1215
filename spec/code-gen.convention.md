@@ -39,6 +39,7 @@
 
   ### Sidebar nav
   - The sidebar comes from the database, not from code: add a `MenuItem` row under the appropriate `MenuGroup` to the seed in `database/menu.sql`, and insert the same row by hand into databases that already have the menu tables
+  - Add the page to `src/CMS.NG/src/app/core/menu/app-pages.ts` as well, with `adminOnly` matching its route guard: the menu editor's route picker offers only those pages
   
  
   ## Special Types

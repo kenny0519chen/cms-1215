@@ -204,7 +204,10 @@ describe('Menu permissions', () => {
   });
 
   it('shows the Admin role with everything ticked and nothing to change', async () => {
-    await openWithTree();
+    await open();
+    await answer('GET', ROLES_URL, ROLES);
+    const empty: MenuGroup = { pkid: 3, labelZh: '報表', labelEn: 'Reports', icon: 'pi pi-box', items: [] };
+    await answer('GET', GROUPS_URL, [...TREE, empty]);
 
     await pickRole('管理員（Admin）');
 
@@ -214,7 +217,21 @@ describe('Menu permissions', () => {
     expect(groupBox(1).disabled).toBeTrue();
     expect(groupBox(2).disabled).toBeTrue();
     expect(groupBox(2).checked).toBeTrue();
+    // Admin has everything, a group with nothing in it yet included.
+    expect(groupBox(3).checked).toBeTrue();
+    expect(groupBox(3).disabled).toBeTrue();
     expect(saveButton().disabled).toBeTrue();
+  });
+
+  it('leaves the box of an empty group unticked for other roles', async () => {
+    await open();
+    await answer('GET', ROLES_URL, ROLES);
+    await answer('GET', GROUPS_URL, [{ ...TREE[0], items: [] }]);
+    await pickRole('編輯（Editor）');
+    await answer('GET', `${URL}/Editor`, []);
+
+    expect(groupBox(1).checked).toBeFalse();
+    expect(groupBox(1).disabled).toBeTrue();
   });
 
   it('drops the answer for a role that is no longer picked', async () => {

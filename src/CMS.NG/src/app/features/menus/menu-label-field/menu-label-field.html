@@ -1,0 +1,5 @@
+<label [for]="inputId()">{{ label() }} <span class="required">*</span></label>
+<input pInputText [id]="inputId()" [formControl]="control()" />
+@if (showError(control())) {
+  <small class="error">必填，最多 50 字。</small>
+}

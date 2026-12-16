@@ -55,8 +55,8 @@ describe('App', () => {
   }
 
   /** A signed-in app whose menu request has been answered. */
-  function render(menu: MenuGroup[] = MENU): HTMLElement {
-    signIn(['Admin']);
+  function render(menu: MenuGroup[] = MENU, roles = ['Admin']): HTMLElement {
+    signIn(roles);
     const { element, http } = create();
     http.expectOne(MENU_URL).flush(menu);
     TestBed.tick();
@@ -74,6 +74,17 @@ describe('App', () => {
 
       expect(groupLabels(element)).toEqual(['課程管理 Course', '系統管理 Admin']);
       expect(routes(element)).toEqual(['/courses', '/partners', '/app-roles']);
+    });
+
+    // The server may still send one: a granted item can later be re-routed to such a page.
+    it('hides Admin-only pages, and groups left without any item, from users who are not Admin', () => {
+      const [course, admin] = MENU;
+      const mixed = { ...course, items: [...course.items, ...admin.items] };
+
+      const element = render([mixed, admin], ['Editor']);
+
+      expect(groupLabels(element)).toEqual(['課程管理 Course']);
+      expect(routes(element)).toEqual(['/courses', '/partners']);
     });
 
     it('shows each item with its icon and "中文 English" label', () => {

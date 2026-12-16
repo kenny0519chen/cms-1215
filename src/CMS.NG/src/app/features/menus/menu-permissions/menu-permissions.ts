@@ -70,9 +70,10 @@ export class MenuPermissions implements OnInit {
         };
       });
       // The group's box stands for its grantable items; without any, it only mirrors what is shown.
+      // Admin has everything, so its box is ticked even while the group is empty.
       const grantable = items.filter((node) => !node.locked);
       const counted = grantable.length ? grantable : items;
-      const checked = counted.length > 0 && counted.every((node) => node.checked);
+      const checked = admin || (counted.length > 0 && counted.every((node) => node.checked));
       return {
         group,
         checked,

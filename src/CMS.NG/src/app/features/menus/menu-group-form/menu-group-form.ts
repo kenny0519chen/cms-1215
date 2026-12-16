@@ -6,20 +6,18 @@ import { MenuService } from '@core/menu/menu.service';
 import { httpErrorMessage, showHttpError } from '@core/utils/http-error.util';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
-import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
-import { Select } from 'primeng/select';
 import { Observable } from 'rxjs';
 import { MenuGroupRequest } from '../menu-group.model';
 import { MenuGroupService } from '../menu-group.service';
-import { MENU_ICONS } from '../menu-icons';
-
+import { MenuIconField } from '../menu-icon-field/menu-icon-field';
+import { MenuLabelField } from '../menu-label-field/menu-label-field';
+import { LABEL_RULES } from '../menu-form';
 
 @Component({
   selector: 'app-menu-group-form',
-  imports: [RowAuditBadge, ReactiveFormsModule, RouterLink, ButtonModule, InputText, Message, Select],
+  imports: [RowAuditBadge, ReactiveFormsModule, RouterLink, ButtonModule, Message, MenuIconField, MenuLabelField],
   templateUrl: './menu-group-form.html',
-  styleUrl: './menu-group-form.scss',
 })
 export class MenuGroupForm implements OnInit {
   private readonly service = inject(MenuGroupService);
@@ -34,20 +32,15 @@ export class MenuGroupForm implements OnInit {
   /** The pkid of the record being edited, for its history badge. */
   readonly recordPkid = computed(() => Number(this.id()));
 
-  readonly icons = MENU_ICONS;
-
   /** Saving stays disabled until the group has loaded, so that a partial form can never overwrite data. */
   readonly ready = signal(false);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
   private readonly builder = inject(NonNullableFormBuilder);
-  /** A label: not blank, and no longer than the column. */
-  private readonly labelRules = [Validators.required, Validators.maxLength(50), Validators.pattern(/\S/)];
-
   readonly form = this.builder.group({
-    labelZh: ['', this.labelRules],
-    labelEn: ['', this.labelRules],
+    labelZh: ['', LABEL_RULES],
+    labelEn: ['', LABEL_RULES],
     icon: ['', Validators.required],
   });
 
@@ -67,10 +60,6 @@ export class MenuGroupForm implements OnInit {
     });
   }
 
-  showError(name: keyof typeof this.form.controls): boolean {
-    const control = this.form.controls[name];
-    return control.invalid && control.touched;
-  }
 
   save(): void {
     this.form.markAllAsTouched();

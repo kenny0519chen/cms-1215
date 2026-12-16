@@ -5,6 +5,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { authInterceptor } from '@core/auth/auth.interceptor';
 import { signIn } from '@core/auth/auth.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
 import { MenuGroup } from '@core/menu/menu.model';
 import { environment } from '@env/environment';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -33,8 +34,11 @@ describe('Menu editor', () => {
   beforeEach(() => sessionStorage.clear());
   afterEach(() => sessionStorage.clear());
 
-  /** The whole app, signed in and on the given page, with the sidebar's menu answered. */
-  async function open(url: string, roles = ['Admin']): Promise<void> {
+  /**
+   * The whole app, signed in and on the given page, with the sidebar's menu answered.
+   * History badges stay silent unless `rowAudit` asks for their requests.
+   */
+  async function open(url: string, roles = ['Admin'], rowAudit = false): Promise<void> {
     signIn(roles);
     TestBed.configureTestingModule({
       imports: [App],
@@ -45,6 +49,7 @@ describe('Menu editor', () => {
         provideNoopAnimations(),
         MessageService,
         ConfirmationService,
+        ...(rowAudit ? [] : [provideNoRowAudit()]),
       ],
     });
     fixture = TestBed.createComponent(App);
@@ -86,8 +91,6 @@ describe('Menu editor', () => {
       http.expectNone(GROUPS_URL);
     });
   });
-
-  const AUDIT_URL = `${environment.apiUrl}/rowaudit?tableName=MenuGroup&pkid=4`;
 
   function type(selector: string, value: string): void {
     const input = find<HTMLInputElement>(selector);
@@ -166,7 +169,6 @@ describe('Menu editor', () => {
       answer('GET', GROUPS_URL, [ADMIN, EMPTY]);
       await click('a[href="/menus/groups/4/edit"]');
       answer('GET', `${GROUPS_URL}/4`, EMPTY);
-      answer('GET', AUDIT_URL, []);
 
       expect(find('h1').textContent).toContain('編輯選單群組');
       expect(element().querySelector('.actions app-row-audit-badge')).not.toBeNull();
@@ -363,7 +365,6 @@ describe('Menu editor', () => {
       await click('a[href="/menus/items/12/edit"]');
       answer('GET', GROUPS_URL, [ADMIN, REPORTS]);
       answer('GET', `${ITEMS_URL}/12`, COURSES);
-      answer('GET', `${environment.apiUrl}/rowaudit?tableName=MenuItem&pkid=12`, []);
 
       expect(find('h1').textContent).toContain('編輯選單項目');
       expect(element().querySelector('.actions app-row-audit-badge')).not.toBeNull();
@@ -383,6 +384,21 @@ describe('Menu editor', () => {
       answer('GET', MENU_URL, [{ ...ADMIN, labelEn: 'System' }]);
       answer('GET', GROUPS_URL, [ADMIN]);
       expect(sidebarGroups()).toEqual(['系統管理 System']);
+    });
+
+    it('unticks "visible to all" on a stored Admin-only item and saves it so', async () => {
+      const stored = { ...COURSES, route: '/app-users' };
+      await open('/menus/items/12/edit');
+      answer('GET', GROUPS_URL, [ADMIN, REPORTS]);
+      answer('GET', `${ITEMS_URL}/12`, stored);
+      await settle();
+
+      expect(publicBox().checked).toBeFalse();
+      expect(publicBox().disabled).toBeTrue();
+      await submit();
+
+      const request = http.expectOne({ method: 'PUT', url: ITEMS_URL });
+      expect(request.request.body).toEqual({ ...stored, isPublic: false });
     });
 
     it('cannot save an item that failed to load', async () => {
@@ -424,6 +440,26 @@ describe('Menu editor', () => {
 
       expect(texts('.p-toast-detail')).toEqual(['選單管理項目不可刪除。']);
       expect(texts('li').length).toBe(2);
+    });
+  });
+
+  describe('history badge', () => {
+    const auditUrl = (table: string, pkid: number) =>
+      `${environment.apiUrl}/rowaudit?tableName=${table}&pkid=${pkid}`;
+
+    it('asks for the trail of the group being edited', async () => {
+      await open('/menus/groups/4/edit', ['Admin'], true);
+      answer('GET', `${GROUPS_URL}/4`, EMPTY);
+
+      answer('GET', auditUrl('MenuGroup', 4), []);
+    });
+
+    it('asks for the trail of the item being edited', async () => {
+      await open('/menus/items/12/edit', ['Admin'], true);
+      answer('GET', GROUPS_URL, [REPORTS]);
+      answer('GET', `${ITEMS_URL}/12`, COURSES);
+
+      answer('GET', auditUrl('MenuItem', 12), []);
     });
   });
 
