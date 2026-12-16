@@ -42,7 +42,7 @@ The fixture also seeds `SysConfig` `appConfig` with a signing key, so a test tha
 
 - `POST /api/auth/login` is the only anonymous endpoint; every other controller requires `Authorization: Bearer <token>` (401 otherwise). Tokens are validated with `symmetricSecurityKey` of SysConfig `appConfig`, read on each request.
 - Frontend: profile is kept in session storage (`cms.profile`); `core/auth` holds the service, interceptor and route guard. The sidebar shows the Admin group only to users whose token roles include `Admin`, and `adminGuard` sends other users away from `/app-roles`, `/app-users` and `/publish-statuses`. The default route is `/courses`.
-- Roles: `AppRolesController`, `AppUsersController` and `PublishStatusesController` require the `Admin` role (403 otherwise); other controllers, including `LookupsController`, only require a signed-in user.
+- Roles: `AppRolesController`, `AppUsersController` and `PublishStatusesController` require the `Admin` role (403 otherwise); other controllers, including `LookupsController`, only require a signed-in user. `POST /api/auth/reset-password` (reset an AppUser to the SysConfig `defaultPassword`) is also Admin-only; it takes just the UserId and returns 204 with no body.
 - Backend tests: `ApiFixture.CreateAuthenticatedClient()` sends a valid token with the `Admin` role (`ApiFixture.CreateToken(roles)` for other roles); use `fixture.CreateClient()` to test anonymous access.
 
 ## Not implemented

@@ -1,9 +1,11 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
 import { LookupService } from '@core/services/lookup.service';
+import { escapeHtml } from '@core/utils/html.util';
 import { httpErrorMessage } from '@core/utils/http-error.util';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
 import { InputText } from 'primeng/inputtext';
@@ -24,6 +26,9 @@ export class AppUserForm implements OnInit {
   private readonly lookups = inject(LookupService);
   private readonly messages = inject(MessageService);
   private readonly router = inject(Router);
+  private readonly confirmation = inject(ConfirmationService);
+  /** The reset button is shown only to Admins; the API enforces the role as well. */
+  readonly isAdmin = inject(AuthService).isAdmin;
 
   /** UserId, bound from the route; undefined when adding. */
   readonly id = input<string>();
@@ -71,6 +76,38 @@ export class AppUserForm implements OnInit {
   showError(name: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[name];
     return control.invalid && control.touched;
+  }
+
+  readonly resetting = signal(false);
+
+  confirmResetPassword(): void {
+    const id = this.id();
+    if (id === undefined || !this.isAdmin() || this.resetting()) return;
+
+    this.confirmation.confirm({
+      header: '重設密碼',
+      message: `確定要將「${escapeHtml(id)}」的密碼重設為系統預設密碼？`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: '重設',
+      rejectLabel: '取消',
+      acceptButtonProps: { severity: 'danger' },
+      rejectButtonProps: { severity: 'secondary' },
+      accept: () => this.resetPassword(id),
+    });
+  }
+
+  private resetPassword(userId: string): void {
+    this.resetting.set(true);
+    this.service.resetPassword(userId).subscribe({
+      next: () => {
+        this.resetting.set(false);
+        this.messages.add({ severity: 'success', summary: '已重設為預設密碼', detail: userId });
+      },
+      error: (error) => {
+        this.resetting.set(false);
+        this.messages.add({ severity: 'error', summary: '重設密碼失敗', detail: httpErrorMessage(error) });
+      },
+    });
   }
 
   save(): void {

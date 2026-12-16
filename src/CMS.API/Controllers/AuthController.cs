@@ -83,4 +83,27 @@ public class AuthController(IAuthRepository repository) : ControllerBase
             _ => Problem(statusCode: StatusCodes.Status404NotFound, detail: "找不到此使用者，請重新登入。"),
         };
     }
+
+    /// <summary>Resets the password of the given AppUser to the SysConfig default. Admin only; returns no password or hash.</summary>
+    [Authorize(Roles = "Admin")]
+    [HttpPost("reset-password")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request, CancellationToken ct)
+    {
+        try
+        {
+            return await repository.ResetPasswordToDefaultAsync(request.UserId, ct)
+                ? NoContent()
+                : Problem(statusCode: StatusCodes.Status404NotFound, detail: "找不到此使用者。");
+        }
+        catch (DefaultPasswordNotConfiguredException)
+        {
+            return Problem(statusCode: StatusCodes.Status500InternalServerError, detail: "系統未設定預設密碼，無法重設密碼。");
+        }
+    }
 }

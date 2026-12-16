@@ -29,6 +29,11 @@ export class AppUserService {
     return this.http.put<void>(this.url, request);
   }
 
+  /** Resets the user's password to the system default. Admin only; only the UserId is sent, nothing comes back. */
+  resetPassword(userId: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/Auth/reset-password`, { userId });
+  }
+
   delete(userId: string): Observable<void> {
     return this.http.delete<void>(`${this.url}/${encodeURIComponent(userId)}`);
   }

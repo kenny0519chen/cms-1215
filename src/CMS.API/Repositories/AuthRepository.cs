@@ -76,6 +76,22 @@ public class AuthRepository(IDbConnectionFactory connectionFactory) : IAuthRepos
         return rows > 0 ? ChangePasswordResult.Changed : ChangePasswordResult.WrongCurrentPassword;
     }
 
+    public async Task<bool> ResetPasswordToDefaultAsync(string userId, CancellationToken ct = default)
+    {
+        await using var connection = await connectionFactory.OpenAsync(ct);
+        var appConfig = await connection.ExecuteScalarAsync<string?>(new CommandDefinition(
+            "SELECT configValue FROM SysConfig WHERE configKey = N'appConfig'", cancellationToken: ct));
+        var passwordHash = DefaultPassword.Hash(appConfig);
+
+        var rows = await connection.ExecuteAsync(new CommandDefinition(
+            """
+            UPDATE AppUser SET PasswordHash = @passwordHash, PasswordUpdatedTime = GETDATE()
+            WHERE UserId = @userId COLLATE Latin1_General_BIN2
+            """,
+            new { userId, passwordHash }, cancellationToken: ct));
+        return rows > 0;
+    }
+
     private static string Sha256Hex(string value) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 }

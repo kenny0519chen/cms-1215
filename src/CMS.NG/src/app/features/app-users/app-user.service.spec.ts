@@ -28,6 +28,16 @@ describe('AppUserService', () => {
 
   afterEach(() => http.verify());
 
+  it('posts only the UserId to reset a password', () => {
+    const next = jasmine.createSpy();
+    service.resetPassword('helen').subscribe(next);
+
+    const req = http.expectOne({ method: 'POST', url: `${environment.apiUrl}/Auth/reset-password` });
+    expect(req.request.body).toEqual({ userId: 'helen' });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+
   it('gets all users', () => {
     const next = jasmine.createSpy();
     service.getAll().subscribe(next);

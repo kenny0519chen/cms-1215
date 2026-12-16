@@ -2,8 +2,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
+import { signal } from '@angular/core';
+import { AuthService } from '@core/auth/auth.service';
 import { LookupService } from '@core/services/lookup.service';
-import { MessageService } from 'primeng/api';
+import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
 import { HELEN } from '../app-user.fixtures.spec';
 import { AppUserService } from '../app-user.service';
@@ -14,10 +16,13 @@ describe('AppUserForm', () => {
   let messages: jasmine.SpyObj<MessageService>;
   let navigate: jasmine.Spy;
   let fixture: ComponentFixture<AppUserForm>;
+  const isAdmin = signal(true);
 
   beforeEach(() => {
-    service = jasmine.createSpyObj<AppUserService>('AppUserService', ['getById', 'create', 'update']);
+    isAdmin.set(true);
+    service = jasmine.createSpyObj<AppUserService>('AppUserService', ['getById', 'create', 'update', 'resetPassword']);
     service.getById.and.returnValue(of(HELEN));
+    service.resetPassword.and.returnValue(of(undefined));
     service.create.and.returnValue(of(HELEN));
     service.update.and.returnValue(of(undefined));
     messages = jasmine.createSpyObj<MessageService>('MessageService', ['add']);
@@ -33,6 +38,8 @@ describe('AppUserForm', () => {
         { provide: AppUserService, useValue: service },
         { provide: LookupService, useValue: { getAppRoles: () => of(roles) } },
         { provide: MessageService, useValue: messages },
+        { provide: AuthService, useValue: { isAdmin } },
+        ConfirmationService,
       ],
     });
     navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
@@ -152,6 +159,82 @@ describe('AppUserForm', () => {
         roleIds: [],
       });
       expect(navigate).toHaveBeenCalledOnceWith(['/app-users']);
+    });
+
+    describe('reset password to default', () => {
+      const resetButton = () => fixture.nativeElement.querySelector('#resetPassword');
+      let shown: Confirmation;
+
+      beforeEach(() => {
+        const confirmation = TestBed.inject(ConfirmationService);
+        spyOn(confirmation, 'confirm').and.callFake((c) => {
+          shown = c;
+          return confirmation;
+        });
+      });
+
+      it('shows the button to Admins', async () => {
+        await render('helen');
+
+        expect(resetButton()).not.toBeNull();
+      });
+
+      it('hides the button from non-Admins', async () => {
+        isAdmin.set(false);
+        await render('helen');
+
+        expect(resetButton()).toBeNull();
+      });
+
+      it('hides the button when adding a user', async () => {
+        await render();
+
+        expect(resetButton()).toBeNull();
+      });
+
+      it('does nothing for a non-Admin even if called directly', async () => {
+        isAdmin.set(false);
+        const component = await render('helen');
+
+        component.confirmResetPassword();
+
+        expect(shown).toBeUndefined();
+        expect(service.resetPassword).not.toHaveBeenCalled();
+      });
+
+      it('asks for confirmation before resetting, then sends only the UserId', async () => {
+        const component = await render('helen');
+
+        component.confirmResetPassword();
+        expect(service.resetPassword).not.toHaveBeenCalled();
+
+        shown.accept!();
+        expect(service.resetPassword).toHaveBeenCalledOnceWith('helen');
+        expect(messages.add).toHaveBeenCalledOnceWith(jasmine.objectContaining({ severity: 'success' }));
+        expect(component.resetting()).toBeFalse();
+      });
+
+      it('does not reset when the confirmation is rejected', async () => {
+        const component = await render('helen');
+
+        component.confirmResetPassword();
+        shown.reject?.();
+
+        expect(service.resetPassword).not.toHaveBeenCalled();
+      });
+
+      it('shows the server message when the reset fails', async () => {
+        service.resetPassword.and.returnValue(
+          throwError(() => new HttpErrorResponse({ status: 403, error: { detail: '無權限' } })),
+        );
+        const component = await render('helen');
+
+        component.confirmResetPassword();
+        shown.accept!();
+
+        expect(messages.add).toHaveBeenCalledOnceWith(jasmine.objectContaining({ severity: 'error' }));
+        expect(component.resetting()).toBeFalse();
+      });
     });
 
     it('cannot be saved when the user failed to load', async () => {
