@@ -1,4 +1,6 @@
+using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
+using CMS.API.Data;
 using Dapper;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -50,6 +52,30 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         await connection.OpenAsync();
         foreach (var batch in batches)
             await connection.ExecuteAsync(batch);
+
+        // Every endpoint but login needs a token, so each database gets the key that tokens are signed with.
+        await connection.ExecuteAsync($$"""
+            IF OBJECT_ID(N'dbo.SysConfig') IS NULL
+                CREATE TABLE dbo.SysConfig (configKey nvarchar(200) NOT NULL PRIMARY KEY, configValue nvarchar(4000) NOT NULL);
+            DELETE FROM dbo.SysConfig WHERE configKey = N'appConfig';
+            INSERT INTO dbo.SysConfig (configKey, configValue)
+                VALUES (N'appConfig', N'{"symmetricSecurityKey":"{{SigningKey}}"}');
+            """);
+    }
+
+    /// <summary>The key seeded into SysConfig by <see cref="InitializeAsync"/>.</summary>
+    public const string SigningKey = "fixture-signing-key-0123456789abcdef-xyz";
+
+    /// <summary>A token signed with <see cref="SigningKey"/>, as login would issue it.</summary>
+    public static string CreateToken(params string[] roles) => JwtTokenFactory.Create(
+        $$"""{"symmetricSecurityKey":"{{SigningKey}}"}""", "tester", "Tester", roles);
+
+    /// <summary>A client that sends a valid Bearer token on every request.</summary>
+    public HttpClient CreateAuthenticatedClient()
+    {
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken("Admin"));
+        return client;
     }
 
     async Task IAsyncLifetime.DisposeAsync()

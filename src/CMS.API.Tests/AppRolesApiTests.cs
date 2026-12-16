@@ -8,7 +8,7 @@ namespace CMS.API.Tests;
 public class AppRolesApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, IAsyncLifetime
 {
     private const string Url = "/api/app-roles";
-    private readonly HttpClient _client = fixture.CreateClient();
+    private readonly HttpClient _client = fixture.CreateAuthenticatedClient();
 
     // Every test starts from the same data.
     public async Task InitializeAsync()

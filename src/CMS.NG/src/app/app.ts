@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
 import { ConfirmDialog } from 'primeng/confirmdialog';
 import { Toast } from 'primeng/toast';
 
@@ -7,6 +8,8 @@ interface NavGroup {
   label: string;
   icon: string;
   items: { label: string; icon: string; route: string }[];
+  /** Shown only to users whose roles include "Admin". */
+  adminOnly?: boolean;
 }
 
 @Component({
@@ -16,10 +19,13 @@ interface NavGroup {
   styleUrl: './app.scss',
 })
 export class App {
+  protected readonly auth = inject(AuthService);
+
   protected readonly navGroups: NavGroup[] = [
     {
       label: '系統管理 Admin',
       icon: 'pi pi-shield',
+      adminOnly: true,
       items: [
         { label: '角色 AppRole', icon: 'pi pi-id-card', route: '/app-roles' },
         { label: '使用者 AppUser', icon: 'pi pi-users', route: '/app-users' },
@@ -43,6 +49,11 @@ export class App {
       ],
     },
   ];
+
+  /** The groups this user may see; roles come from the stored token, not from an API call. */
+  protected readonly visibleGroups = computed(() =>
+    this.navGroups.filter((group) => !group.adminOnly || this.auth.isAdmin()),
+  );
 
   protected readonly sidebarCollapsed = signal(false);
   protected readonly openGroups = signal(new Set(this.navGroups.map((group) => group.label)));

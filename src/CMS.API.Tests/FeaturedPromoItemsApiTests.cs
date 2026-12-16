@@ -9,7 +9,7 @@ public class FeaturedPromoItemsApiTests(FeaturedPromoItemApiFixture fixture)
     : IClassFixture<FeaturedPromoItemApiFixture>, IAsyncLifetime
 {
     private const string Url = "/api/featured-promo-items";
-    private readonly HttpClient _client = fixture.CreateClient();
+    private readonly HttpClient _client = fixture.CreateAuthenticatedClient();
 
     // The week under test is Monday 2026-03-16 to Sunday 2026-03-22.
     // Every test starts from centers 1-2, promotions 1-3 and items 1-7.

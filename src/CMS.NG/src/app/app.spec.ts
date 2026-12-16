@@ -1,14 +1,28 @@
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter, Router } from '@angular/router';
+import { signIn } from '@core/auth/auth.testing.spec';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { App } from './app';
 
 describe('App', () => {
-  function render(): HTMLElement {
+  beforeEach(() => sessionStorage.clear());
+  afterEach(() => sessionStorage.clear());
+
+  function render(roles: string[] = ['Admin']): HTMLElement {
+    signIn(roles);
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), provideNoopAnimations(), MessageService, ConfirmationService],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideNoopAnimations(),
+        MessageService,
+        ConfirmationService,
+      ],
     });
     const fixture = TestBed.createComponent(App);
     fixture.autoDetectChanges();
@@ -76,5 +90,49 @@ describe('App', () => {
     group.click();
     TestBed.tick();
     expect(element.querySelector('a.nav-item[href="/app-roles"]')).not.toBeNull();
+  });
+
+  describe('Admin menu', () => {
+    const adminGroup = (element: HTMLElement) =>
+      Array.from(element.querySelectorAll('.nav-group')).find((g) => g.textContent?.includes('系統管理 Admin'));
+
+    it('is shown when the roles include Admin', () => {
+      expect(adminGroup(render(['Editor', 'Admin']))).toBeDefined();
+    });
+
+    it('is shown when Admin is the only role (single string claim)', () => {
+      expect(adminGroup(render('Admin' as unknown as string[]))).toBeDefined();
+    });
+
+    it('is hidden when the roles do not include Admin', () => {
+      const element = render(['Editor']);
+
+      expect(adminGroup(element)).toBeUndefined();
+      expect(element.querySelector('a.nav-item[href="/app-roles"]')).toBeNull();
+      expect(element.querySelector('a.nav-item[href="/partners"]')).not.toBeNull();
+    });
+
+    it('is hidden when the user has no roles', () => {
+      expect(adminGroup(render([]))).toBeUndefined();
+    });
+  });
+
+  describe('header', () => {
+    it('shows the signed-in UserName', () => {
+      expect(render().querySelector('.topbar')?.textContent).toContain('海倫');
+    });
+
+    it('logs out: clears session storage and goes to Login', () => {
+      const element = render();
+      const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+
+      element.querySelector<HTMLButtonElement>('.logout')!.click();
+      TestBed.tick();
+
+      expect(sessionStorage.length).toBe(0);
+      expect(navigate).toHaveBeenCalledWith('/login');
+      expect(element.querySelector('.sidebar')).toBeNull();
+      expect(element.querySelector('.topbar')).toBeNull();
+    });
   });
 });

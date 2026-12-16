@@ -8,7 +8,7 @@ namespace CMS.API.Tests;
 public class CoursesApiTests(CourseApiFixture fixture) : IClassFixture<CourseApiFixture>, IAsyncLifetime
 {
     private const string Url = "/api/courses";
-    private readonly HttpClient _client = fixture.CreateClient();
+    private readonly HttpClient _client = fixture.CreateAuthenticatedClient();
 
     // Every test starts from the same data: partners 1-2, group 1, statuses 1-2, courses 1-3.
     public async Task InitializeAsync()

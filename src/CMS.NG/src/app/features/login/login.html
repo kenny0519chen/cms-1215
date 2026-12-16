@@ -1,0 +1,31 @@
+<form class="card login" [formGroup]="form" (ngSubmit)="submit()">
+  <h1>CMS 登入</h1>
+
+  @if (error(); as error) {
+    <p-message severity="error">{{ error }}</p-message>
+  }
+
+  <div class="field">
+    <label for="userId">帳號</label>
+    <input pInputText id="userId" formControlName="userId" autocomplete="username" />
+    @if (form.controls.userId.touched && form.controls.userId.invalid) {
+      <small class="error">請輸入帳號。</small>
+    }
+  </div>
+  <div class="field">
+    <label for="password">密碼</label>
+    <p-password
+      inputId="password"
+      formControlName="password"
+      [feedback]="false"
+      [toggleMask]="true"
+      [fluid]="true"
+      autocomplete="current-password"
+    />
+    @if (form.controls.password.touched && form.controls.password.invalid) {
+      <small class="error">請輸入密碼。</small>
+    }
+  </div>
+
+  <p-button type="submit" label="登入" icon="pi pi-sign-in" [loading]="submitting()" [fluid]="true" />
+</form>

@@ -86,3 +86,28 @@ main {
   min-width: 0;
   padding: 1.25rem 1.5rem;
 }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+
+  .logout {
+    border: 0;
+    background: none;
+    color: #475569;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: #0f172a;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #34d399;
+    }
+  }
+}

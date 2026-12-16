@@ -9,7 +9,7 @@ public class PublishStatusesApiTests(PublishStatusApiFixture fixture)
     : IClassFixture<PublishStatusApiFixture>, IAsyncLifetime
 {
     private const string Url = "/api/publish-statuses";
-    private readonly HttpClient _client = fixture.CreateClient();
+    private readonly HttpClient _client = fixture.CreateAuthenticatedClient();
 
     // Every test starts from the same data. Status 2 is used by a course.
     public async Task InitializeAsync()

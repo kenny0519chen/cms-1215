@@ -18,8 +18,7 @@ public static class JwtTokenFactory
     /// <exception cref="SigningKeyNotConfiguredException">The key is missing or too short.</exception>
     public static string Create(string appConfigJson, string userId, string userName, IEnumerable<string> roleIds, DateTime? now = null)
     {
-        var key = ReadKey(appConfigJson);
-        if (key is null || Encoding.UTF8.GetByteCount(key) < 32) throw new SigningKeyNotConfiguredException();
+        var key = ReadSigningKey(appConfigJson) ?? throw new SigningKeyNotConfiguredException();
 
         var issuedAt = now ?? DateTime.UtcNow;
         var claims = new List<Claim>
@@ -38,8 +37,16 @@ public static class JwtTokenFactory
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    private static string? ReadKey(string json)
+    /// <summary>Returns the usable symmetricSecurityKey of the appConfig JSON, or null if it is missing or too short.</summary>
+    public static string? ReadSigningKey(string? json)
     {
+        var key = ReadKey(json);
+        return key is not null && Encoding.UTF8.GetByteCount(key) >= 32 ? key : null;
+    }
+
+    private static string? ReadKey(string? json)
+    {
+        if (json is null) return null;
         try
         {
             using var document = JsonDocument.Parse(json);

@@ -12,15 +12,15 @@ public class AppUsersApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, I
     // SHA-256 of "abc", the published test vector.
     private const string AbcHash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
-    private readonly HttpClient _client = fixture.CreateClient();
+    private readonly HttpClient _client = fixture.CreateAuthenticatedClient();
 
     // Every test starts from the same data.
     public async Task InitializeAsync()
     {
-        await Execute("""
+        await Execute($$"""
             DELETE FROM AppUserRole; DELETE FROM AppRole; DELETE FROM AppUser; DELETE FROM SysConfig;
             INSERT INTO SysConfig (configKey, configValue) VALUES
-                (N'appConfig', N'{"siteName":"CMS","defaultPassword":"abc"}');
+                (N'appConfig', N'{"siteName":"CMS","defaultPassword":"abc","symmetricSecurityKey":"{{ApiFixture.SigningKey}}"}');
             INSERT INTO AppRole (RoleId, RoleName) VALUES (N'Admin', N'Administrator'), (N'Editor', N'編輯');
             INSERT INTO AppUser (UserId, UserName, IsActive, PasswordHash, PasswordUpdatedTime) VALUES
                 (N'miles', N'Miles', 1, N'secret-hash', NULL),
@@ -175,19 +175,25 @@ public class AppUsersApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, I
         Assert.Equal((AbcHash, null), await GetPassword("new"));
     }
 
+    // Configs that cannot also hold the signing key, so no request could be authenticated: checked directly.
     [Theory]
-    [InlineData(null)] // no row
+    [InlineData(null)]
     [InlineData("not json")]
     [InlineData("[]")]
     [InlineData("{}")]
-    [InlineData("""{"defaultPassword":""}""")]
-    [InlineData("""{"defaultPassword":null}""")]
-    [InlineData("""{"defaultPassword":123}""")]
-    public async Task Create_returns_500_without_a_usable_default_password(string? config)
+    public void Hash_throws_for_a_config_without_a_default_password(string? config) =>
+        Assert.Throws<CMS.API.Data.DefaultPasswordNotConfiguredException>(() => CMS.API.Data.DefaultPassword.Hash(config));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(",\"defaultPassword\":\"\"")]
+    [InlineData(",\"defaultPassword\":null")]
+    [InlineData(",\"defaultPassword\":123")]
+    public async Task Create_returns_500_without_a_usable_default_password(string extra)
     {
-        await Execute("DELETE FROM SysConfig");
-        if (config is not null)
-            await Execute("INSERT INTO SysConfig (configKey, configValue) VALUES (N'appConfig', @config)", new { config });
+        // The signing key lives in the same row, so the row must stay a valid object for the token to be accepted.
+        var config = $$"""{"symmetricSecurityKey":"{{ApiFixture.SigningKey}}"{{extra}}}""";
+        await Execute("UPDATE SysConfig SET configValue = @config WHERE configKey = N'appConfig'", new { config });
 
         var response = await _client.PostAsJsonAsync(Url, new { userId = "new", userName = "New", isActive = true });
 

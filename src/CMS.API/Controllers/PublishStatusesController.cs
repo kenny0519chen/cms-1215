@@ -1,12 +1,14 @@
 using CMS.API.Data;
 using CMS.API.Models;
 using CMS.API.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 
 namespace CMS.API.Controllers;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/publish-statuses")]
 public class PublishStatusesController(IPublishStatusRepository repository) : ControllerBase
 {

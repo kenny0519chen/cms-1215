@@ -34,7 +34,12 @@ Tests run the real API against a throwaway `CMS_Test_*` database built from `dat
 - Shared layout classes in `styles.scss`: `.page-header`, `.card`, `.field`.
 - AppRole: `pkid` is an identity column; a role's users are stored in `AppUserRole`.
 
+## Authentication
+
+- `POST /api/auth/login` is the only anonymous endpoint; every other controller requires `Authorization: Bearer <token>` (401 otherwise). Tokens are validated with `symmetricSecurityKey` of SysConfig `appConfig`, read on each request.
+- Frontend: profile is kept in session storage (`cms.profile`); `core/auth` holds the service, interceptor and route guard. Only the sidebar hides the Admin group for non-Admin users; the API does not check roles.
+- Backend tests: `ApiFixture.CreateAuthenticatedClient()` sends a valid token; use `fixture.CreateClient()` to test anonymous access.
+
 ## Not implemented
 
-- Authentication and authorization: every endpoint is open.
 - `RowAudit` logging: it needs a logged-in user to record.
