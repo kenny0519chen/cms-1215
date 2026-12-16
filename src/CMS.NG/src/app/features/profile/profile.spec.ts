@@ -114,7 +114,7 @@ describe('Profile', () => {
     page.componentInstance.form.setValue({ userName: '新海倫' });
     page.componentInstance.save();
     TestBed.inject(HttpTestingController).expectOne(url).flush({ userId: 'helen', userName: '新海倫' });
-    TestBed.tick();
+    shell.detectChanges();
 
     expect(shell.nativeElement.querySelector('.topbar .user').textContent).toContain('新海倫');
   });

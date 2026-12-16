@@ -19,6 +19,9 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Schema script to load. Override it to test tables outside auth.sql.</summary>
     protected virtual string Script => "auth.sql";
 
+    /// <summary>Scripts to load, in order. Override it when one script needs the tables of another.</summary>
+    protected virtual IReadOnlyList<string> Scripts => [Script];
+
     /// <summary>Override it to leave out statements of the script that cannot run on a new database.</summary>
     protected virtual bool SkipBatch(string batch) => false;
 
@@ -41,7 +44,9 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         await using (var master = new SqlConnection(ConnectionString("master")))
             await master.ExecuteAsync($"CREATE DATABASE [{_database}]");
 
-        var script = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, Script));
+        var script = "";
+        foreach (var name in Scripts)
+            script += await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, name)) + "\nGO\n";
         var batches = Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase)
             // Dropping "USE [CMS]" keeps the script inside the throwaway database.
             .Where(batch => !string.IsNullOrWhiteSpace(batch)
