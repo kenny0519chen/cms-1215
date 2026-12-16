@@ -4,8 +4,10 @@ using Dapper;
 
 namespace CMS.API.Repositories;
 
-public class PublishStatusRepository(IDbConnectionFactory connectionFactory) : IPublishStatusRepository
+public class PublishStatusRepository(IDbConnectionFactory connectionFactory, RowAuditWriter audit) : IPublishStatusRepository
 {
+    private const string Table = "PublishStatus";
+
     private const string SelectSql =
         "SELECT pkid, Description, IsDraft, IsPublished, IsDiscontinued FROM PublishStatus";
 
@@ -58,28 +60,51 @@ public class PublishStatusRepository(IDbConnectionFactory connectionFactory) : I
     public async Task CreateAsync(PublishStatusRequest request, CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
         // pkid is not an identity column.
         await connection.ExecuteAsync(new CommandDefinition("""
             INSERT INTO PublishStatus (pkid, Description, IsDraft, IsPublished, IsDiscontinued)
             VALUES (@Pkid, @Description, @IsDraft, @IsPublished, @IsDiscontinued)
-            """, request, cancellationToken: ct));
+            """, request, transaction, cancellationToken: ct));
+
+        var row = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid, ct: ct);
+        await audit.LogInsert(Table, row!, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
     }
 
     public async Task<bool> UpdateAsync(PublishStatusRequest request, CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
-        return await connection.ExecuteAsync(new CommandDefinition("""
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        var before = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid, lockRow: true, ct: ct);
+        if (before is null) return false;
+
+        await connection.ExecuteAsync(new CommandDefinition("""
             UPDATE PublishStatus
             SET Description = @Description, IsDraft = @IsDraft,
                 IsPublished = @IsPublished, IsDiscontinued = @IsDiscontinued
             WHERE pkid = @Pkid
-            """, request, cancellationToken: ct)) > 0;
+            """, request, transaction, cancellationToken: ct));
+
+        var after = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid, ct: ct);
+        await audit.LogUpdate(Table, before, after!, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return true;
     }
 
     public async Task<bool> DeleteAsync(byte pkid, CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
-        return await connection.ExecuteAsync(new CommandDefinition(
-            "DELETE FROM PublishStatus WHERE pkid = @pkid", new { pkid }, cancellationToken: ct)) > 0;
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        var row = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, pkid, lockRow: true, ct: ct);
+        if (row is null) return false;
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "DELETE FROM PublishStatus WHERE pkid = @pkid", new { pkid }, transaction, cancellationToken: ct));
+        await audit.LogDelete(Table, row, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return true;
     }
 }

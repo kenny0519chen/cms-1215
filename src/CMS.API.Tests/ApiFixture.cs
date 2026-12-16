@@ -53,6 +53,20 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         foreach (var batch in batches)
             await connection.ExecuteAsync(batch);
 
+        // Every repository writes RowAudit rows, but only admin.sql has the table. Same schema as admin.sql.
+        await connection.ExecuteAsync("""
+            IF OBJECT_ID(N'dbo.RowAudit') IS NULL
+                CREATE TABLE [dbo].[RowAudit](
+                    [pkid] [int] IDENTITY(1,1) NOT NULL,
+                    [TableName] [varchar](50) NOT NULL,
+                    [UserName] [nvarchar](100) NOT NULL,
+                    [PrimaryKeyValues] [nvarchar](100) NOT NULL,
+                    [ActionType] [varchar](20) NOT NULL,
+                    [ActionDesc] [varchar](1000) NULL,
+                    [DateTime] [datetime] NOT NULL,
+                    CONSTRAINT [PK_RowAudit] PRIMARY KEY CLUSTERED ([pkid] ASC));
+            """);
+
         // Every endpoint but login needs a token, so each database gets the key that tokens are signed with.
         await connection.ExecuteAsync($$"""
             IF OBJECT_ID(N'dbo.SysConfig') IS NULL

@@ -4,8 +4,10 @@ using Dapper;
 
 namespace CMS.API.Repositories;
 
-public class CourseRepository(IDbConnectionFactory connectionFactory) : ICourseRepository
+public class CourseRepository(IDbConnectionFactory connectionFactory, RowAuditWriter audit) : ICourseRepository
 {
+    private const string Table = "Course";
+
     private const string BaseColumns = """
         c.pkid, c.DisplayOrder, c.CourseId, c.ProdCourseId, c.Title, c.ScheduleOn, c.ScheduleOff,
         c.Hour, c.ListPrice, c.LearningCredit, c.CanRepeat
@@ -117,7 +119,8 @@ public class CourseRepository(IDbConnectionFactory connectionFactory) : ICourseR
     public async Task<int> CreateAsync(CourseRequest request, CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
-        return await connection.ExecuteScalarAsync<int>(new CommandDefinition("""
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        var pkid = await connection.ExecuteScalarAsync<int>(new CommandDefinition("""
             INSERT INTO Course
                 (Title, OfficialTitle, CourseId, ProdCourseId, FriendlyUrl, DisplayOrder, Partner_pkid,
                  CourseGroup_pkid, PublishStatus_pkid, ScheduleOn, ScheduleOff, Hour, ListPrice, LearningCredit,
@@ -129,13 +132,23 @@ public class CourseRepository(IDbConnectionFactory connectionFactory) : ICourseR
                  NULLIF(@Prerequisites, ''), NULLIF(@Outline, ''), NULLIF(@TowardCertOrExam, ''),
                  NULLIF(@Note, ''), NULLIF(@OtherInfo, ''), @CanRepeat);
             SELECT CAST(SCOPE_IDENTITY() AS int);
-            """, request, cancellationToken: ct));
+            """, request, transaction, cancellationToken: ct));
+
+        var row = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, pkid, ct: ct);
+        await audit.LogInsert(Table, row!, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return pkid;
     }
 
     public async Task<bool> UpdateAsync(CourseRequest request, CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
-        return await connection.ExecuteAsync(new CommandDefinition("""
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        var before = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid, lockRow: true, ct: ct);
+        if (before is null) return false;
+
+        await connection.ExecuteAsync(new CommandDefinition("""
             UPDATE Course
             SET Title = @Title, OfficialTitle = NULLIF(@OfficialTitle, ''), CourseId = @CourseId,
                 ProdCourseId = @ProdCourseId, FriendlyUrl = @FriendlyUrl, DisplayOrder = @DisplayOrder,
@@ -147,25 +160,34 @@ public class CourseRepository(IDbConnectionFactory connectionFactory) : ICourseR
                 TowardCertOrExam = NULLIF(@TowardCertOrExam, ''), Note = NULLIF(@Note, ''),
                 OtherInfo = NULLIF(@OtherInfo, ''), CanRepeat = @CanRepeat
             WHERE pkid = @Pkid
-            """, request, cancellationToken: ct)) > 0;
+            """, request, transaction, cancellationToken: ct));
+
+        var after = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid, ct: ct);
+        await audit.LogUpdate(Table, before, after!, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return true;
     }
 
     public async Task<CourseDeleteResult> DeleteAsync(int pkid, CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        // The row lock is held until commit, so the checks below and the delete see the same state.
+        var row = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, pkid, lockRow: true, ct: ct);
+        if (row is null) return CourseDeleteResult.NotFound;
+
         // One statement, so a link added meanwhile cannot be cascaded away.
         var deleted = await connection.ExecuteAsync(new CommandDefinition("""
             DELETE FROM Course
             WHERE pkid = @pkid
                 AND NOT EXISTS (SELECT 1 FROM CourseInCertification WHERE Course_pkid = @pkid)
                 AND NOT EXISTS (SELECT 1 FROM CourseJobCategories WHERE Course_pkid = @pkid)
-            """, new { pkid }, cancellationToken: ct));
-        if (deleted > 0)
-            return CourseDeleteResult.Deleted;
+            """, new { pkid }, transaction, cancellationToken: ct));
+        if (deleted == 0) return CourseDeleteResult.InUse;
 
-        var exists = await connection.ExecuteScalarAsync<bool>(new CommandDefinition(
-            "SELECT CASE WHEN EXISTS (SELECT 1 FROM Course WHERE pkid = @pkid) THEN 1 ELSE 0 END",
-            new { pkid }, cancellationToken: ct));
-        return exists ? CourseDeleteResult.InUse : CourseDeleteResult.NotFound;
+        await audit.LogDelete(Table, row, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return CourseDeleteResult.Deleted;
     }
 }

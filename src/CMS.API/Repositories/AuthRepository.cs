@@ -6,8 +6,12 @@ using Dapper;
 
 namespace CMS.API.Repositories;
 
-public class AuthRepository(IDbConnectionFactory connectionFactory) : IAuthRepository
+public class AuthRepository(IDbConnectionFactory connectionFactory, RowAuditWriter audit) : IAuthRepository
 {
+    private const string Table = "AppUser";
+    // The column collation is case-insensitive, so the UserId is matched exactly.
+    private const string UserIdKey = "UserId COLLATE Latin1_General_BIN2";
+
     private sealed record Credentials(string UserId, string UserName, bool IsActive, string PasswordHash);
 
     public async Task<UserProfile?> LoginAsync(LoginRequest request, CancellationToken ct = default)
@@ -45,22 +49,32 @@ public class AuthRepository(IDbConnectionFactory connectionFactory) : IAuthRepos
     public async Task<bool> UpdateUserNameAsync(string userId, string userName, CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        var before = await RowAuditWriter.LoadRowAsync(
+            connection, transaction, Table, userId, lockRow: true, keyColumn: UserIdKey, ct: ct);
+        if (before is null) return false;
+
         // Touches UserName only; the column collation is case-insensitive, so the UserId is re-checked exactly.
-        var rows = await connection.ExecuteAsync(new CommandDefinition(
+        await connection.ExecuteAsync(new CommandDefinition(
             "UPDATE AppUser SET UserName = @UserName WHERE UserId = @UserId COLLATE Latin1_General_BIN2",
-            new { UserId = userId, UserName = userName }, cancellationToken: ct));
-        return rows > 0;
+            new { UserId = userId, UserName = userName }, transaction, cancellationToken: ct));
+
+        await AuditUpdateAsync(connection, transaction, userId, before, ct);
+        await transaction.CommitAsync(ct);
+        return true;
     }
 
     public async Task<ChangePasswordResult> ChangePasswordAsync(
         string userId, string currentPassword, string newPassword, CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
 
-        var stored = await connection.QueryFirstOrDefaultAsync<string>(new CommandDefinition(
-            "SELECT PasswordHash FROM AppUser WHERE UserId = @userId COLLATE Latin1_General_BIN2",
-            new { userId }, cancellationToken: ct));
-        if (stored is null) return ChangePasswordResult.UserNotFound;
+        var before = await RowAuditWriter.LoadRowAsync(
+            connection, transaction, Table, userId, lockRow: true, keyColumn: UserIdKey, ct: ct);
+        if (before is null) return ChangePasswordResult.UserNotFound;
+        var stored = (string)before.First(c => c.Key == "PasswordHash").Value!;
 
         if (!CryptographicOperations.FixedTimeEquals(
                 Encoding.UTF8.GetBytes(stored.ToLowerInvariant()), Encoding.UTF8.GetBytes(Sha256Hex(currentPassword))))
@@ -72,24 +86,47 @@ public class AuthRepository(IDbConnectionFactory connectionFactory) : IAuthRepos
             UPDATE AppUser SET PasswordHash = @newHash, PasswordUpdatedTime = GETDATE()
             WHERE UserId = @userId COLLATE Latin1_General_BIN2 AND PasswordHash = @stored
             """,
-            new { userId, newHash = Sha256Hex(newPassword), stored }, cancellationToken: ct));
-        return rows > 0 ? ChangePasswordResult.Changed : ChangePasswordResult.WrongCurrentPassword;
+            new { userId, newHash = Sha256Hex(newPassword), stored }, transaction, cancellationToken: ct));
+        if (rows == 0) return ChangePasswordResult.WrongCurrentPassword;
+
+        await AuditUpdateAsync(connection, transaction, userId, before, ct);
+        await transaction.CommitAsync(ct);
+        return ChangePasswordResult.Changed;
     }
 
     public async Task<bool> ResetPasswordToDefaultAsync(string userId, CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
         var appConfig = await connection.ExecuteScalarAsync<string?>(new CommandDefinition(
-            "SELECT configValue FROM SysConfig WHERE configKey = N'appConfig'", cancellationToken: ct));
+            "SELECT configValue FROM SysConfig WHERE configKey = N'appConfig'",
+            transaction: transaction, cancellationToken: ct));
         var passwordHash = DefaultPassword.Hash(appConfig);
+
+        var before = await RowAuditWriter.LoadRowAsync(
+            connection, transaction, Table, userId, lockRow: true, keyColumn: UserIdKey, ct: ct);
+        if (before is null) return false;
 
         var rows = await connection.ExecuteAsync(new CommandDefinition(
             """
             UPDATE AppUser SET PasswordHash = @passwordHash, PasswordUpdatedTime = GETDATE()
             WHERE UserId = @userId COLLATE Latin1_General_BIN2
             """,
-            new { userId, passwordHash }, cancellationToken: ct));
-        return rows > 0;
+            new { userId, passwordHash }, transaction, cancellationToken: ct));
+        if (rows == 0) return false;
+
+        await AuditUpdateAsync(connection, transaction, userId, before, ct);
+        await transaction.CommitAsync(ct);
+        return true;
+    }
+
+    /// <summary>Audits the change of an AppUser row. Only column names are written, never the password hash.</summary>
+    private async Task AuditUpdateAsync(
+        System.Data.Common.DbConnection connection, System.Data.Common.DbTransaction transaction,
+        string userId, AuditRow before, CancellationToken ct)
+    {
+        var after = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, userId, keyColumn: UserIdKey, ct: ct);
+        await audit.LogUpdate(Table, before, after!, connection, transaction, ct);
     }
 
     private static string Sha256Hex(string value) =>

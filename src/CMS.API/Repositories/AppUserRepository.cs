@@ -5,8 +5,10 @@ using Dapper;
 
 namespace CMS.API.Repositories;
 
-public class AppUserRepository(IDbConnectionFactory connectionFactory) : IAppUserRepository
+public class AppUserRepository(IDbConnectionFactory connectionFactory, RowAuditWriter audit) : IAppUserRepository
 {
+    private const string Table = "AppUser";
+
     // PasswordHash must never be selected here.
     private const string SelectSql = """
         SELECT u.pkid, u.UserId, u.UserName, u.IsActive, u.PasswordUpdatedTime,
@@ -78,6 +80,8 @@ public class AppUserRepository(IDbConnectionFactory connectionFactory) : IAppUse
             transaction, cancellationToken: ct));
         await InsertRolesAsync(connection, transaction, request, ct);
 
+        var row = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, pkid, ct: ct);
+        await audit.LogInsert(Table, row!, connection, transaction, ct);
         await transaction.CommitAsync(ct);
         return pkid;
     }
@@ -86,6 +90,9 @@ public class AppUserRepository(IDbConnectionFactory connectionFactory) : IAppUse
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        var before = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid, lockRow: true, ct: ct);
+        if (before is null) return false;
 
         var affected = await connection.ExecuteAsync(new CommandDefinition("""
             UPDATE AppUser
@@ -98,6 +105,9 @@ public class AppUserRepository(IDbConnectionFactory connectionFactory) : IAppUse
             "DELETE FROM AppUserRole WHERE UserId = @UserId", new { request.UserId }, transaction, cancellationToken: ct));
         await InsertRolesAsync(connection, transaction, request, ct);
 
+        // Only the AppUser columns are compared; a change of the role list alone writes no audit row.
+        var after = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid, ct: ct);
+        await audit.LogUpdate(Table, before, after!, connection, transaction, ct);
         await transaction.CommitAsync(ct);
         return true;
     }
@@ -105,8 +115,17 @@ public class AppUserRepository(IDbConnectionFactory connectionFactory) : IAppUse
     public async Task<bool> DeleteAsync(string userId, CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
-        return await connection.ExecuteAsync(new CommandDefinition(
-            "DELETE FROM AppUser WHERE UserId = @userId", new { userId }, cancellationToken: ct)) > 0;
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        var row = await RowAuditWriter.LoadRowAsync(
+            connection, transaction, Table, userId, lockRow: true, keyColumn: "UserId", ct: ct);
+        if (row is null) return false;
+
+        await connection.ExecuteAsync(new CommandDefinition(
+            "DELETE FROM AppUser WHERE UserId = @userId", new { userId }, transaction, cancellationToken: ct));
+        await audit.LogDelete(Table, row, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return true;
     }
 
     private static Task InsertRolesAsync(
