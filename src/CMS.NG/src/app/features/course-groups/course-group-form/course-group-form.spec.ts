@@ -96,7 +96,7 @@ describe('CourseGroupForm', () => {
 
     it('shows the server message and stays on the page when saving fails', async () => {
       service.create.and.returnValue(
-        throwError(() => new HttpErrorResponse({ status: 500, error: { detail: '無法儲存' } })),
+        throwError(() => new HttpErrorResponse({ status: 409, error: { detail: '無法儲存' } })),
       );
       const component = await render();
       component.form.patchValue(MICROSOFT as never);

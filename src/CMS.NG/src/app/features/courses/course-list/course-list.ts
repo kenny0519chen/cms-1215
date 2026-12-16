@@ -10,7 +10,7 @@ import {
 } from '@core/services/lookup.service';
 import { parseDateString, toDateString } from '@core/utils/date.util';
 import { escapeHtml } from '@core/utils/html.util';
-import { httpErrorMessage } from '@core/utils/http-error.util';
+import { showHttpError } from '@core/utils/http-error.util';
 import { readSession, writeSession } from '@core/utils/session-storage.util';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -297,6 +297,6 @@ export class CourseList implements OnInit {
   }
 
   private showError(summary: string, error: unknown): void {
-    this.messages.add({ severity: 'error', summary, detail: httpErrorMessage(error) });
+    showHttpError(this.messages, summary, error);
   }
 }

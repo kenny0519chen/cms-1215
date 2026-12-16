@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { httpErrorMessage } from '@core/utils/http-error.util';
+import { showHttpError } from '@core/utils/http-error.util';
 import { escapeHtml } from '@core/utils/html.util';
 import { readSession, writeSession } from '@core/utils/session-storage.util';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -117,6 +117,6 @@ export class CourseGroupList implements OnInit {
   }
 
   private showError(summary: string, error: unknown): void {
-    this.messages.add({ severity: 'error', summary, detail: httpErrorMessage(error) });
+    showHttpError(this.messages, summary, error);
   }
 }

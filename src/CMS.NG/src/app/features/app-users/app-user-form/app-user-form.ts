@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { LookupService } from '@core/services/lookup.service';
 import { escapeHtml } from '@core/utils/html.util';
-import { httpErrorMessage } from '@core/utils/http-error.util';
+import { httpErrorMessage, showHttpError } from '@core/utils/http-error.util';
 import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -106,7 +106,7 @@ export class AppUserForm implements OnInit {
       },
       error: (error) => {
         this.resetting.set(false);
-        this.messages.add({ severity: 'error', summary: '重設密碼失敗', detail: httpErrorMessage(error) });
+        showHttpError(this.messages, '重設密碼失敗', error);
       },
     });
   }
@@ -133,7 +133,7 @@ export class AppUserForm implements OnInit {
       },
       error: (error) => {
         this.saving.set(false);
-        this.messages.add({ severity: 'error', summary: '儲存失敗', detail: httpErrorMessage(error) });
+        showHttpError(this.messages, '儲存失敗', error);
       },
     });
   }

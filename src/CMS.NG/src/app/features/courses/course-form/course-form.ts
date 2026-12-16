@@ -8,7 +8,7 @@ import {
   PublishStatusLookup,
 } from '@core/services/lookup.service';
 import { parseDateString, toDateString } from '@core/utils/date.util';
-import { httpErrorMessage } from '@core/utils/http-error.util';
+import { httpErrorMessage, showHttpError } from '@core/utils/http-error.util';
 import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -173,7 +173,7 @@ export class CourseForm implements OnInit {
       },
       error: (error) => {
         this.saving.set(false);
-        this.messages.add({ severity: 'error', summary: '儲存失敗', detail: httpErrorMessage(error) });
+        showHttpError(this.messages, '儲存失敗', error);
       },
     });
   }

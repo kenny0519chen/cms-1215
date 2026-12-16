@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { PASSWORD_POLICY_MESSAGE, passwordPolicyValidator, passwordsMatchValidator } from '@core/utils/password-policy';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '@core/auth/auth.service';
-import { httpErrorMessage } from '@core/utils/http-error.util';
+import { showHttpError } from '@core/utils/http-error.util';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
@@ -57,7 +57,7 @@ export class Profile {
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.messages.add({ severity: 'error', summary: '儲存失敗', detail: httpErrorMessage(error) });
+        showHttpError(this.messages, '儲存失敗', error);
       },
     });
   }
@@ -85,7 +85,7 @@ export class Profile {
       },
       error: (error: unknown) => {
         this.changing.set(false);
-        this.messages.add({ severity: 'error', summary: '變更密碼失敗', detail: httpErrorMessage(error) });
+        showHttpError(this.messages, '變更密碼失敗', error);
       },
     });
   }

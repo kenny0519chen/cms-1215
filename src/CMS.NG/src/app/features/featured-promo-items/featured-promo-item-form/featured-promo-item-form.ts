@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { LookupService, PromotionLookup } from '@core/services/lookup.service';
-import { httpErrorMessage } from '@core/utils/http-error.util';
+import { showHttpError } from '@core/utils/http-error.util';
 import { MessageService } from 'primeng/api';
 import { AutoComplete } from 'primeng/autocomplete';
 import { ButtonModule } from 'primeng/button';
@@ -56,7 +56,7 @@ export class FeaturedPromoItemForm implements OnInit {
         switchMap((keyword) =>
           this.lookups.findPromotions(keyword).pipe(
             catchError((error) => {
-              this.messages.add({ severity: 'error', summary: '查詢促銷代碼失敗', detail: httpErrorMessage(error) });
+              showHttpError(this.messages, '查詢促銷代碼失敗', error);
               return of([]);
             }),
           ),
