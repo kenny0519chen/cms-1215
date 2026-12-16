@@ -25,6 +25,10 @@ The frontend's API URL comes from `src/environments/`; there is no dev proxy.
 
 Tests run the real API against a throwaway `CMS_Test_*` database built from `database/auth.sql` (or the script an `ApiFixture` subclass names), dropped afterwards. They need SQL Server: `.\SQLEXPRESS`, or the server in `CMS_TEST_SERVER`.
 
+The fixture also seeds `SysConfig` `appConfig` with a signing key, so a test that rewrites that row must keep `symmetricSecurityKey` in it or its own requests get 401.
+
+**Loading a `database/*.sql` script by hand (e.g. for a scratch database): remove its `USE [CMS]` line first.** Otherwise the script runs against the real `CMS` database.
+
 ## Code background
 
 - Controllers call repositories; repositories get connections from `IDbConnectionFactory`.
@@ -37,8 +41,9 @@ Tests run the real API against a throwaway `CMS_Test_*` database built from `dat
 ## Authentication
 
 - `POST /api/auth/login` is the only anonymous endpoint; every other controller requires `Authorization: Bearer <token>` (401 otherwise). Tokens are validated with `symmetricSecurityKey` of SysConfig `appConfig`, read on each request.
-- Frontend: profile is kept in session storage (`cms.profile`); `core/auth` holds the service, interceptor and route guard. Only the sidebar hides the Admin group for non-Admin users; the API does not check roles.
-- Backend tests: `ApiFixture.CreateAuthenticatedClient()` sends a valid token; use `fixture.CreateClient()` to test anonymous access.
+- Frontend: profile is kept in session storage (`cms.profile`); `core/auth` holds the service, interceptor and route guard. The sidebar shows the Admin group only to users whose token roles include `Admin`, and `adminGuard` sends other users away from `/app-roles`, `/app-users` and `/publish-statuses`. The default route is `/courses`.
+- Roles: `AppRolesController`, `AppUsersController` and `PublishStatusesController` require the `Admin` role (403 otherwise); other controllers, including `LookupsController`, only require a signed-in user.
+- Backend tests: `ApiFixture.CreateAuthenticatedClient()` sends a valid token with the `Admin` role (`ApiFixture.CreateToken(roles)` for other roles); use `fixture.CreateClient()` to test anonymous access.
 
 ## Not implemented
 
