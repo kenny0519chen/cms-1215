@@ -220,6 +220,9 @@ public class MenuItemsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFi
         Assert.Contains("/menus", await Routes(CourseGroup));
         // Put it back for the other tests.
         await _client.PutAsJsonAsync(Url, Body("/menus", AdminGroup, "選單管理", "Menu", "pi pi-bars", pkid: MenuEditorItem));
+        // Coming back puts it last in the group, so its seeded place is restored too.
+        await using var connection = fixture.CreateConnection();
+        await connection.ExecuteAsync("UPDATE MenuItem SET SortOrder = 4 WHERE pkid = @MenuEditorItem", new { MenuEditorItem });
     }
 
     private Task<HttpResponseMessage> Move(int pkid, string direction) =>
