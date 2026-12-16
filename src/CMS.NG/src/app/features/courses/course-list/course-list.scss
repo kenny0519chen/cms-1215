@@ -32,3 +32,23 @@
 th {
   white-space: nowrap;
 }
+
+.editable {
+  cursor: cell;
+}
+
+.editing {
+  min-width: 9rem;
+}
+
+.cell-input {
+  width: 100%;
+}
+
+.cell-error {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--p-red-500);
+  text-align: left;
+  white-space: normal;
+}

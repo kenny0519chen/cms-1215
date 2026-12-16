@@ -1,6 +1,6 @@
-import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { afterNextRender, Component, computed, inject, Injector, OnInit, signal } from '@angular/core';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
   CourseGroupLookup,
@@ -14,14 +14,25 @@ import { httpErrorMessage } from '@core/utils/http-error.util';
 import { readSession, writeSession } from '@core/utils/session-storage.util';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
+import { Checkbox } from 'primeng/checkbox';
 import { DatePicker } from 'primeng/datepicker';
 import { Drawer } from 'primeng/drawer';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
-import { forkJoin } from 'rxjs';
+import { forkJoin, switchMap } from 'rxjs';
 import { CourseListItem, CourseQuery } from '../course.model';
 import { CourseService } from '../course.service';
+import {
+  Draft,
+  EditableField,
+  initialDraft,
+  isUnchanged,
+  normalize,
+  toCourseRequest,
+  validate,
+  withEdit,
+} from './course-inline-edit';
 
 const FILTERS_KEY = 'course-list-filters';
 const SORT_KEY = 'course-list-sort';
@@ -58,9 +69,12 @@ const formatDate = (date: Date | null) => (date ? toDateString(date) : null);
   selector: 'app-course-list',
   imports: [
     DecimalPipe,
+    FormsModule,
+    NgTemplateOutlet,
     ReactiveFormsModule,
     RouterLink,
     ButtonModule,
+    Checkbox,
     DatePicker,
     Drawer,
     InputText,
@@ -75,6 +89,7 @@ export class CourseList implements OnInit {
   private readonly lookups = inject(LookupService);
   private readonly messages = inject(MessageService);
   private readonly confirmation = inject(ConfirmationService);
+  private readonly injector = inject(Injector);
 
   readonly courses = signal<CourseListItem[]>([]);
   readonly loading = signal(false);
@@ -156,6 +171,87 @@ export class CourseList implements OnInit {
 
   saveSort({ field, order }: { field: string; order: number }): void {
     writeSession(SORT_KEY, { sortField: field, sortOrder: order });
+  }
+
+  /** The cell being edited in place; only one at a time. */
+  readonly editing = signal<{ pkid: number; field: EditableField } | null>(null);
+  readonly draft = signal<Draft>(null);
+  readonly editError = signal<string | null>(null);
+  private saving = false;
+
+  isEditing(course: CourseListItem, field: EditableField): boolean {
+    const cell = this.editing();
+    return cell?.pkid === course.pkid && cell.field === field;
+  }
+
+  /** Double-click on a cell. Ignored while another cell is open (it may hold an error) or being saved. */
+  startEdit(course: CourseListItem, field: EditableField, event?: Event): void {
+    if (this.editing() || this.saving) return;
+    this.draft.set(initialDraft(course, field));
+    this.editError.set(null);
+    this.editing.set({ pkid: course.pkid, field });
+
+    const cell = event?.currentTarget as HTMLElement | undefined;
+    afterNextRender(() => cell?.querySelector<HTMLElement>('input, [tabindex="0"]')?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  cancelEdit(): void {
+    if (this.saving) return;
+    this.editing.set(null);
+    this.editError.set(null);
+  }
+
+  /**
+   * Saves the open cell when its editor loses focus. An invalid value keeps the editor open with the error;
+   * a failed save puts the old value back. The list item has no long texts, so the whole course is loaded
+   * first and saved back with the one change, or the update would blank them.
+   */
+  commit(course: CourseListItem): void {
+    const cell = this.editing();
+    if (!cell || cell.pkid !== course.pkid || this.saving) return;
+
+    const { field } = cell;
+    const draft = this.draft();
+    const error = validate(field, draft, course);
+    if (error) {
+      this.editError.set(error);
+      return;
+    }
+    if (isUnchanged(field, draft, course)) {
+      this.cancelEdit();
+      return;
+    }
+
+    this.saving = true;
+    this.service
+      .getById(course.pkid)
+      .pipe(switchMap((full) => this.service.update(withEdit(toCourseRequest(full), field, draft))))
+      .subscribe({
+        next: () => {
+          this.courses.update((list) => list.map((c) => (c.pkid === course.pkid ? this.applyEdit(c, field, draft) : c)));
+          this.finishEdit();
+          this.messages.add({ severity: 'success', summary: '已儲存', detail: course.title });
+        },
+        error: (error) => {
+          this.finishEdit();
+          this.showError('儲存失敗，已還原', error);
+        },
+      });
+  }
+
+  private finishEdit(): void {
+    this.saving = false;
+    this.cancelEdit();
+  }
+
+  private applyEdit(course: CourseListItem, field: EditableField, draft: Draft): CourseListItem {
+    if (field === 'publishStatus') {
+      const status = this.publishStatuses().find((s) => s.pkid === draft);
+      return status ? { ...course, publishStatus: status } : course;
+    }
+    return { ...course, [field]: normalize(field, draft) };
   }
 
   confirmDelete(course: CourseListItem): void {
