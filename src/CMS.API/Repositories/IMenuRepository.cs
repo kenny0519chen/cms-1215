@@ -2,6 +2,16 @@ using CMS.API.Models;
 
 namespace CMS.API.Repositories;
 
+/// <summary>How an update or delete of a menu item ended.</summary>
+public enum MenuItemChange
+{
+    Done,
+    NotFound,
+
+    /// <summary>Refused: the menu editor's own item cannot be deleted or re-routed. Nothing was changed.</summary>
+    Protected,
+}
+
 public interface IMenuRepository
 {
     /// <summary>
@@ -24,4 +34,16 @@ public interface IMenuRepository
 
     /// <summary>False when there is no such group. A group with items fails on the foreign key.</summary>
     Task<bool> DeleteGroupAsync(int pkid, CancellationToken ct = default);
+
+    /// <summary>One item; null when there is none.</summary>
+    Task<MenuItem?> GetItemAsync(int pkid, CancellationToken ct = default);
+
+    /// <summary>Adds an item after all the others of its group and returns its pkid.</summary>
+    Task<int> CreateItemAsync(MenuItemRequest request, CancellationToken ct = default);
+
+    /// <summary>The position is kept within the group; an item that changes group goes last in the new one.</summary>
+    Task<MenuItemChange> UpdateItemAsync(MenuItemRequest request, CancellationToken ct = default);
+
+    /// <summary>Removes the item and its role grants.</summary>
+    Task<MenuItemChange> DeleteItemAsync(int pkid, CancellationToken ct = default);
 }

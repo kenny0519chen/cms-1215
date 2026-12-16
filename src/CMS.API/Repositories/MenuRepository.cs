@@ -8,8 +8,14 @@ public class MenuRepository(IDbConnectionFactory connectionFactory, RowAuditWrit
 {
     private const string GroupTable = "MenuGroup";
 
+    private const string ItemTable = "MenuItem";
+
+    /// <summary>The route of the menu editor, the only way back to maintaining the menu.</summary>
+    private const string MenuEditorRoute = "/menus";
+
     private const string SelectSql = """
-        SELECT g.pkid, g.LabelZh, g.LabelEn, g.Icon, i.pkid, i.LabelZh, i.LabelEn, i.Route, i.Icon
+        SELECT g.pkid, g.LabelZh, g.LabelEn, g.Icon,
+            i.pkid, i.MenuGroupId, i.LabelZh, i.LabelEn, i.Route, i.Icon, i.IsPublic
         FROM MenuGroup g
         """;
 
@@ -91,6 +97,82 @@ public class MenuRepository(IDbConnectionFactory connectionFactory, RowAuditWrit
         await transaction.CommitAsync(ct);
         return true;
     }
+
+    public async Task<MenuItem?> GetItemAsync(int pkid, CancellationToken ct = default)
+    {
+        await using var connection = await connectionFactory.OpenAsync(ct);
+        return await connection.QuerySingleOrDefaultAsync<MenuItem>(new CommandDefinition(
+            "SELECT pkid, MenuGroupId, LabelZh, LabelEn, Route, Icon, IsPublic FROM MenuItem WHERE pkid = @pkid",
+            new { pkid }, cancellationToken: ct));
+    }
+
+    public async Task<int> CreateItemAsync(MenuItemRequest request, CancellationToken ct = default)
+    {
+        await using var connection = await connectionFactory.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        // The lock keeps two new items from taking the same place.
+        var pkid = await connection.ExecuteScalarAsync<int>(new CommandDefinition("""
+            INSERT INTO MenuItem (MenuGroupId, LabelZh, LabelEn, Route, Icon, SortOrder, IsPublic)
+            SELECT @MenuGroupId, @LabelZh, @LabelEn, @Route, @Icon, ISNULL(MAX(SortOrder), 0) + 1, @IsPublic
+            FROM MenuItem WITH (UPDLOCK, HOLDLOCK)
+            WHERE MenuGroupId = @MenuGroupId;
+            SELECT CAST(SCOPE_IDENTITY() AS int);
+            """, request, transaction, cancellationToken: ct));
+
+        var row = await RowAuditWriter.LoadRowAsync(connection, transaction, ItemTable, pkid, ct: ct);
+        await audit.LogInsert(ItemTable, row!, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return pkid;
+    }
+
+    public async Task<MenuItemChange> UpdateItemAsync(MenuItemRequest request, CancellationToken ct = default)
+    {
+        await using var connection = await connectionFactory.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        var before = await RowAuditWriter.LoadRowAsync(
+            connection, transaction, ItemTable, request.Pkid, lockRow: true, ct: ct);
+        if (before is null) return MenuItemChange.NotFound;
+        if (IsMenuEditor(before) && request.Route != RouteOf(before)) return MenuItemChange.Protected;
+
+        await connection.ExecuteAsync(new CommandDefinition("""
+            UPDATE MenuItem
+            SET MenuGroupId = @MenuGroupId, LabelZh = @LabelZh, LabelEn = @LabelEn, Route = @Route, Icon = @Icon,
+                IsPublic = @IsPublic,
+                SortOrder = CASE WHEN MenuGroupId = @MenuGroupId THEN SortOrder ELSE
+                    (SELECT ISNULL(MAX(SortOrder), 0) + 1 FROM MenuItem WITH (UPDLOCK, HOLDLOCK)
+                     WHERE MenuGroupId = @MenuGroupId) END
+            WHERE pkid = @Pkid
+            """, request, transaction, cancellationToken: ct));
+
+        var after = await RowAuditWriter.LoadRowAsync(connection, transaction, ItemTable, request.Pkid, ct: ct);
+        await audit.LogUpdate(ItemTable, before, after!, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return MenuItemChange.Done;
+    }
+
+    public async Task<MenuItemChange> DeleteItemAsync(int pkid, CancellationToken ct = default)
+    {
+        await using var connection = await connectionFactory.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        var row = await RowAuditWriter.LoadRowAsync(connection, transaction, ItemTable, pkid, lockRow: true, ct: ct);
+        if (row is null) return MenuItemChange.NotFound;
+        if (IsMenuEditor(row)) return MenuItemChange.Protected;
+
+        await connection.ExecuteAsync(new CommandDefinition("""
+            DELETE FROM MenuItemRole WHERE MenuItemId = @pkid;
+            DELETE FROM MenuItem WHERE pkid = @pkid;
+            """, new { pkid }, transaction, cancellationToken: ct));
+        await audit.LogDelete(ItemTable, row, connection, transaction, ct);
+        await transaction.CommitAsync(ct);
+        return MenuItemChange.Done;
+    }
+
+    private static string RouteOf(AuditRow item) => (string)item.Single(c => c.Key == "Route").Value!;
+
+    private static bool IsMenuEditor(AuditRow item) =>
+        string.Equals(RouteOf(item), MenuEditorRoute, StringComparison.OrdinalIgnoreCase);
 
     private async Task<IEnumerable<MenuGroup>> QueryGroupsAsync(string sql, object? parameters, CancellationToken ct)
     {

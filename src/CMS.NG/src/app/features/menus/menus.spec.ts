@@ -19,7 +19,9 @@ const ADMIN: MenuGroup = {
   labelZh: '系統管理',
   labelEn: 'Admin',
   icon: 'pi pi-shield',
-  items: [{ pkid: 8, labelZh: '選單管理', labelEn: 'Menu', route: '/menus', icon: 'pi pi-bars' }],
+  items: [
+    { pkid: 8, menuGroupId: 1, labelZh: '選單管理', labelEn: 'Menu', route: '/menus', icon: 'pi pi-bars', isPublic: false },
+  ],
 };
 const EMPTY: MenuGroup = { pkid: 4, labelZh: '報表', labelEn: 'Reports', icon: 'pi pi-chart-bar', items: [] };
 
@@ -93,12 +95,20 @@ describe('Menu editor', () => {
     input.dispatchEvent(new Event('input'));
   }
 
-  function pickIcon(name: string): void {
-    find('p-select .p-select-label').click();
+  /** Opens a p-select and returns what it offers. */
+  function openSelect(selector: string): string[] {
+    find(selector).click();
     fixture.detectChanges();
-    document.querySelector<HTMLElement>(`.p-select-option[aria-label="${name}"]`)!.click();
+    return Array.from(document.querySelectorAll('.p-select-option'), (o) => o.getAttribute('aria-label')!);
+  }
+
+  function pick(selector: string, option: string): void {
+    openSelect(selector);
+    document.querySelector<HTMLElement>(`.p-select-option[aria-label="${option}"]`)!.click();
     fixture.detectChanges();
   }
+
+  const pickIcon = (name: string) => pick('#icon', name);
 
   async function click(selector: string): Promise<void> {
     find(selector).click();
@@ -217,6 +227,202 @@ describe('Menu editor', () => {
 
       expect(toasts()).toEqual(['此群組仍有選單項目，無法刪除。']);
       expect(texts('.group h2').length).toBe(2);
+    });
+  });
+  const ITEMS_URL = `${environment.apiUrl}/menu-items`;
+  const COURSES = {
+    pkid: 12,
+    menuGroupId: 4,
+    labelZh: '課程',
+    labelEn: 'Course',
+    route: '/courses',
+    icon: 'pi pi-book',
+    isPublic: true,
+  };
+  const REPORTS: MenuGroup = { ...EMPTY, items: [COURSES] };
+
+  const publicBox = () => find<HTMLInputElement>('#isPublic');
+
+  function tick(): void {
+    publicBox().click();
+    fixture.detectChanges();
+  }
+
+  async function settle(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+  }
+
+  describe('adding an item', () => {
+    async function openNewItem(): Promise<void> {
+      await open('/menus/items/new');
+      answer('GET', GROUPS_URL, [ADMIN, EMPTY]);
+    }
+
+    it('is reached from the tree, saves, returns to the tree and reloads the sidebar', async () => {
+      await open('/menus');
+      answer('GET', GROUPS_URL, [ADMIN, EMPTY]);
+      await click('a[href="/menus/items/new"]');
+      answer('GET', GROUPS_URL, [ADMIN, EMPTY]);
+
+      expect(find('h1').textContent).toContain('新增選單項目');
+      expect(element().querySelector('app-row-audit-badge')).toBeNull();
+      type('#labelZh', ' 課程 ');
+      type('#labelEn', ' Course ');
+      pick('#route', '課程 Course /courses');
+      pickIcon('pi pi-book');
+      pick('#menuGroupId', '報表 Reports');
+      tick();
+      await submit();
+
+      const request = http.expectOne({ method: 'POST', url: ITEMS_URL });
+      expect(request.request.body).toEqual({ ...COURSES, pkid: 0 });
+      request.flush(COURSES, { status: 201, statusText: 'Created' });
+      await settle();
+
+      expect(router.url).toBe('/menus');
+      answer('GET', MENU_URL, [ADMIN, REPORTS]);
+      answer('GET', GROUPS_URL, [ADMIN, REPORTS]);
+      expect(sidebarGroups()).toEqual(['系統管理 Admin', '報表 Reports']);
+    });
+
+    it('offers the existing pages and marks the Admin-only ones', async () => {
+      await openNewItem();
+
+      expect(openSelect('#route')).toEqual([
+        '角色 AppRole /app-roles（限 Admin）',
+        '使用者 AppUser /app-users（限 Admin）',
+        '發布狀態 PublishStatus /publish-statuses（限 Admin）',
+        '選單管理 Menu /menus（限 Admin）',
+        '合作廠商 Partner /partners',
+        '課程群組 Course Group /course-groups',
+        '課程 Course /courses',
+        '上稿作業 FeaturedPromoItem /featured-promo-items',
+      ]);
+    });
+
+    it('cannot make an Admin-only page visible to all', async () => {
+      await openNewItem();
+      type('#labelZh', '使用者');
+      type('#labelEn', 'AppUser');
+      pickIcon('pi pi-users');
+      pick('#menuGroupId', '系統管理 Admin');
+      tick();
+      expect(publicBox().checked).toBeTrue();
+
+      pick('#route', '使用者 AppUser /app-users（限 Admin）');
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(publicBox().checked).toBeFalse();
+      expect(publicBox().disabled).toBeTrue();
+      pick('#route', '課程 Course /courses');
+      expect(publicBox().disabled).toBeFalse();
+      pick('#route', '使用者 AppUser /app-users（限 Admin）');
+      await submit();
+      expect(http.expectOne({ method: 'POST', url: ITEMS_URL }).request.body.isPublic).toBeFalse();
+    });
+
+    it('needs both labels, a route, an icon and a group', async () => {
+      await openNewItem();
+
+      await submit();
+
+      http.expectNone(ITEMS_URL);
+      expect(texts('.field .error')).toEqual([
+        '必填，最多 50 字。',
+        '必填，最多 50 字。',
+        '請選擇路由。',
+        '請選擇圖示。',
+        '請選擇群組。',
+      ]);
+    });
+
+    it('shows why the server refused and stays on the form', async () => {
+      await openNewItem();
+      type('#labelZh', '課程');
+      type('#labelEn', 'Course');
+      pick('#route', '課程 Course /courses');
+      pickIcon('pi pi-book');
+      pick('#menuGroupId', '報表 Reports');
+      await submit();
+
+      answer('POST', ITEMS_URL, { detail: '此路由已被其他選單項目使用。' }, 409);
+
+      expect(texts('.p-toast-detail')).toEqual(['此路由已被其他選單項目使用。']);
+      expect(router.url).toBe('/menus/items/new');
+      expect(find<HTMLButtonElement>('button[type="submit"]').disabled).toBeFalse();
+    });
+  });
+
+  describe('editing an item', () => {
+    it('loads the item, shows its history badge, moves it and reloads the sidebar', async () => {
+      await open('/menus');
+      answer('GET', GROUPS_URL, [ADMIN, REPORTS]);
+      await click('a[href="/menus/items/12/edit"]');
+      answer('GET', GROUPS_URL, [ADMIN, REPORTS]);
+      answer('GET', `${ITEMS_URL}/12`, COURSES);
+      answer('GET', `${environment.apiUrl}/rowaudit?tableName=MenuItem&pkid=12`, []);
+
+      expect(find('h1').textContent).toContain('編輯選單項目');
+      expect(element().querySelector('.actions app-row-audit-badge')).not.toBeNull();
+      expect(find<HTMLInputElement>('#labelZh').value).toBe('課程');
+      expect(find('#route').textContent).toContain('課程 Course /courses');
+      expect(find('#menuGroupId').textContent).toContain('報表 Reports');
+      expect(publicBox().checked).toBeTrue();
+      pick('#menuGroupId', '系統管理 Admin');
+      await submit();
+
+      const request = http.expectOne({ method: 'PUT', url: ITEMS_URL });
+      expect(request.request.body).toEqual({ ...COURSES, menuGroupId: 1 });
+      request.flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+
+      expect(router.url).toBe('/menus');
+      answer('GET', MENU_URL, [{ ...ADMIN, labelEn: 'System' }]);
+      answer('GET', GROUPS_URL, [ADMIN]);
+      expect(sidebarGroups()).toEqual(['系統管理 System']);
+    });
+
+    it('cannot save an item that failed to load', async () => {
+      await open('/menus/items/12/edit');
+      answer('GET', GROUPS_URL, [ADMIN]);
+      answer('GET', `${ITEMS_URL}/12`, null, 404);
+
+      expect(element().textContent).toContain('找不到資料');
+      expect(find<HTMLButtonElement>('button[type="submit"]').disabled).toBeTrue();
+    });
+  });
+
+  describe('deleting an item', () => {
+    async function confirmDelete(): Promise<void> {
+      await open('/menus');
+      answer('GET', GROUPS_URL, [ADMIN, REPORTS]);
+      element().querySelectorAll<HTMLButtonElement>('button[aria-label="刪除項目"]')[1].click();
+      fixture.detectChanges();
+      expect(find('.p-confirmdialog-message').textContent).toContain('「課程 Course」');
+      http.expectNone(`${ITEMS_URL}/12`);
+      find('.p-confirmdialog-accept-button').click();
+    }
+
+    it('asks first, then deletes and reloads the tree and the sidebar', async () => {
+      await confirmDelete();
+
+      answer('DELETE', `${ITEMS_URL}/12`, null, 204);
+      answer('GET', MENU_URL, [{ ...ADMIN, labelEn: 'System' }]);
+      answer('GET', GROUPS_URL, [ADMIN, EMPTY]);
+
+      expect(texts('li').length).toBe(1);
+      expect(sidebarGroups()).toEqual(['系統管理 System']);
+    });
+
+    it('shows the reason when the server refuses', async () => {
+      await confirmDelete();
+
+      answer('DELETE', `${ITEMS_URL}/12`, { detail: '選單管理項目不可刪除。' }, 409);
+
+      expect(texts('.p-toast-detail')).toEqual(['選單管理項目不可刪除。']);
+      expect(texts('li').length).toBe(2);
     });
   });
 });

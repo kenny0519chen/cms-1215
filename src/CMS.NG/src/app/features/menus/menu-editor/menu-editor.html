@@ -2,6 +2,7 @@
   <h1>選單管理 Menu <span class="subtitle">側邊選單的群組與項目</span></h1>
   <div class="actions">
     <a pButton routerLink="/menus/groups/new"><i class="pi pi-plus" pButtonIcon></i><span pButtonLabel>新增群組</span></a>
+    <a pButton routerLink="/menus/items/new"><i class="pi pi-plus" pButtonIcon></i><span pButtonLabel>新增項目</span></a>
   </div>
 </header>
 
@@ -25,6 +26,14 @@
             <i [class]="item.icon"></i>
             {{ item.labelZh }} {{ item.labelEn }}
             <span class="route">{{ item.route }}</span>
+            <span class="item-actions">
+              <a pButton [text]="true" size="small" severity="info" title="編輯項目" aria-label="編輯項目" [routerLink]="['/menus/items', item.pkid, 'edit']">
+                <i class="pi pi-pencil" pButtonIcon></i>
+              </a>
+              <button pButton type="button" [text]="true" size="small" severity="danger" title="刪除項目" aria-label="刪除項目" (click)="confirmDeleteItem(item)">
+                <i class="pi pi-trash" pButtonIcon></i>
+              </button>
+            </span>
           </li>
         }
       </ul>

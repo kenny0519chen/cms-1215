@@ -20,8 +20,8 @@ const MENU: MenuGroup[] = [
     labelEn: 'Course',
     icon: 'pi pi-book',
     items: [
-      { pkid: 5, labelZh: '課程', labelEn: 'Course', route: '/courses', icon: 'pi pi-graduation-cap' },
-      { pkid: 4, labelZh: '合作廠商', labelEn: 'Partner', route: '/partners', icon: 'pi pi-building' },
+      { pkid: 5, menuGroupId: 1, labelZh: '課程', labelEn: 'Course', route: '/courses', icon: 'pi pi-graduation-cap', isPublic: false },
+      { pkid: 4, menuGroupId: 1, labelZh: '合作廠商', labelEn: 'Partner', route: '/partners', icon: 'pi pi-building', isPublic: false },
     ],
   },
   {
@@ -29,7 +29,7 @@ const MENU: MenuGroup[] = [
     labelZh: '系統管理',
     labelEn: 'Admin',
     icon: 'pi pi-shield',
-    items: [{ pkid: 1, labelZh: '角色', labelEn: 'AppRole', route: '/app-roles', icon: 'pi pi-id-card' }],
+    items: [{ pkid: 1, menuGroupId: 1, labelZh: '角色', labelEn: 'AppRole', route: '/app-roles', icon: 'pi pi-id-card', isPublic: false }],
   },
 ];
 

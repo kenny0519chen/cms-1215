@@ -16,4 +16,14 @@ export const menusRoutes: Routes = [
     title: '編輯選單群組',
     loadComponent: () => import('./menu-group-form/menu-group-form').then((m) => m.MenuGroupForm),
   },
+  {
+    path: 'items/new',
+    title: '新增選單項目',
+    loadComponent: () => import('./menu-item-form/menu-item-form').then((m) => m.MenuItemForm),
+  },
+  {
+    path: 'items/:id/edit',
+    title: '編輯選單項目',
+    loadComponent: () => import('./menu-item-form/menu-item-form').then((m) => m.MenuItemForm),
+  },
 ];
