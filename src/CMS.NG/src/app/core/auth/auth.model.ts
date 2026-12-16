@@ -15,3 +15,10 @@ export interface LoginRequest {
   userId: string;
   password: string;
 }
+
+/** Plain-text passwords for the change-password call only; they are never stored and no hash is involved. */
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}

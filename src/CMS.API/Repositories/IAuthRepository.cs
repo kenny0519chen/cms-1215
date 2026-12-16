@@ -13,4 +13,12 @@ public interface IAuthRepository
 
     /// <summary>Sets UserName of the given user only. Returns false if no such user exists.</summary>
     Task<bool> UpdateUserNameAsync(string userId, string userName, CancellationToken ct = default);
+
+    /// <summary>
+    /// Sets PasswordHash = SHA256(newPassword) and PasswordUpdatedTime = now, but only if SHA256(currentPassword)
+    /// equals the stored hash. Otherwise nothing is changed.
+    /// </summary>
+    Task<ChangePasswordResult> ChangePasswordAsync(string userId, string currentPassword, string newPassword, CancellationToken ct = default);
 }
+
+public enum ChangePasswordResult { Changed, UserNotFound, WrongCurrentPassword }

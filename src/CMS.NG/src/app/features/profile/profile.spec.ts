@@ -56,7 +56,7 @@ describe('Profile', () => {
 
     const roles = Array.from(element.querySelectorAll('.roles li')).map((li) => li.textContent?.trim());
     expect(roles).toEqual(['Admin', 'Editor']);
-    expect(element.querySelectorAll('input').length).toBe(2); // UserId and UserName only
+    expect(element.querySelectorAll('form')[0].querySelectorAll('input').length).toBe(2); // UserId and UserName only
   });
 
   it('shows a placeholder when the user has no roles', () => {

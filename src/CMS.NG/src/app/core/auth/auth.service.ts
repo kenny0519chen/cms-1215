@@ -3,7 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '@env/environment';
 import { tap } from 'rxjs';
-import { LoginRequest, ProfileResponse, UserProfile } from './auth.model';
+import { ChangePasswordRequest, LoginRequest, ProfileResponse, UserProfile } from './auth.model';
 
 /** Session storage (not local storage): the sign-in ends with the tab. */
 export const PROFILE_KEY = 'cms.profile';
@@ -71,6 +71,11 @@ export class AuthService {
         this.state.set(next);
       }),
     );
+  }
+
+  /** Changes the password of the signed-in user (the server takes the UserId from the token). */
+  changePassword(request: ChangePasswordRequest) {
+    return this.http.post<void>(`${environment.apiUrl}/Auth/change-password`, request);
   }
 
   /** Clears session storage and returns to the Login page. */

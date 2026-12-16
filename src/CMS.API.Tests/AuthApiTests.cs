@@ -260,6 +260,135 @@ public class AuthApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, IAsyn
         Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsJsonAsync(ProfileUrl, new { userName = "Ghost" })).StatusCode);
     }
 
+    private const string ChangePasswordUrl = "/api/auth/change-password";
+
+    private static string Sha256Hex(string value) =>
+        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+
+    private async Task<(string? Hash, DateTime? Updated)> PasswordOf(string userId)
+    {
+        await using var connection = fixture.CreateConnection();
+        var row = await connection.QuerySingleAsync<(string Hash, DateTime? Updated)>(
+            "SELECT PasswordHash AS Hash, PasswordUpdatedTime AS Updated FROM AppUser WHERE UserId = @userId", new { userId });
+        return row;
+    }
+
+    private async Task<HttpResponseMessage> ChangePassword(string current, string next, string confirm) =>
+        await (await SignedInClient()).PostAsJsonAsync(ChangePasswordUrl,
+            new { currentPassword = current, newPassword = next, confirmPassword = confirm });
+
+    [Fact]
+    public async Task ChangePassword_Valid_SetsHashOfNewPasswordAndUpdatedTime()
+    {
+        var before = DateTime.Now.AddMinutes(-1);
+
+        var response = await ChangePassword("abc", "NewPass1!", "NewPass1!");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var (hash, updated) = await PasswordOf("helen");
+        Assert.Equal(Sha256Hex("NewPass1!"), hash, ignoreCase: true);
+        Assert.InRange(updated!.Value, before, DateTime.Now.AddMinutes(1));
+        Assert.Equal(AbcHash, (await PasswordOf("retired")).Hash); // other users untouched
+        Assert.Equal(HttpStatusCode.OK, (await Login("helen", "NewPass1!")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Login("helen", "abc")).StatusCode);
+    }
+
+    [Fact]
+    public async Task ChangePassword_WrongCurrentPassword_Returns400AndChangesNothing()
+    {
+        var response = await ChangePassword("wrong", "NewPass1!", "NewPass1!");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var (hash, updated) = await PasswordOf("helen");
+        Assert.Equal(AbcHash, hash);
+        Assert.Null(updated);
+    }
+
+    [Theory]
+    [InlineData("Ab1!xyz")]      // 7 characters, all four classes
+    [InlineData("abcdefgh")]     // 1 class
+    [InlineData("abcdEFGH")]     // 2 classes
+    [InlineData("abcd1234")]     // 2 classes
+    [InlineData("ABCD!@#$")]     // 2 classes
+    [InlineData("12345678")]     // 1 class
+    public async Task ChangePassword_WeakNewPassword_Returns400WithMessageAndChangesNothing(string weak)
+    {
+        var response = await ChangePassword("abc", weak, weak);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("密碼長度至少需 8 碼", await response.Content.ReadAsStringAsync());
+        var (hash, updated) = await PasswordOf("helen");
+        Assert.Equal(AbcHash, hash);
+        Assert.Null(updated);
+    }
+
+    [Theory]
+    [InlineData("abcdEF12")]     // lower + upper + digit
+    [InlineData("abcdEF!!")]     // lower + upper + symbol
+    [InlineData("abcd12!!")]     // lower + digit + symbol
+    [InlineData("ABCD12!!")]     // upper + digit + symbol
+    [InlineData("Ab1!Ab1!")]     // all four
+    public async Task ChangePassword_ThreeOrFourClasses_Accepted(string good)
+    {
+        Assert.Equal(HttpStatusCode.NoContent, (await ChangePassword("abc", good, good)).StatusCode);
+        Assert.Equal(Sha256Hex(good), (await PasswordOf("helen")).Hash, ignoreCase: true);
+    }
+
+    [Fact]
+    public async Task ChangePassword_ConfirmMismatch_Returns400AndChangesNothing()
+    {
+        var response = await ChangePassword("abc", "NewPass1!", "NewPass1?");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var (hash, updated) = await PasswordOf("helen");
+        Assert.Equal(AbcHash, hash);
+        Assert.Null(updated);
+    }
+
+    [Fact]
+    public async Task ChangePassword_MissingFields_Returns400()
+    {
+        var response = await (await SignedInClient()).PostAsJsonAsync(ChangePasswordUrl, new { currentPassword = "abc" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(AbcHash, (await PasswordOf("helen")).Hash);
+    }
+
+    [Fact]
+    public async Task ChangePassword_UsesJwtUser_IgnoringUserIdInBody()
+    {
+        var response = await (await SignedInClient()).PostAsJsonAsync(ChangePasswordUrl,
+            new { userId = "retired", currentPassword = "abc", newPassword = "NewPass1!", confirmPassword = "NewPass1!" });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(AbcHash, (await PasswordOf("retired")).Hash);
+        Assert.Equal(Sha256Hex("NewPass1!"), (await PasswordOf("helen")).Hash, ignoreCase: true);
+    }
+
+    [Fact]
+    public async Task ChangePassword_WithoutToken_Returns401AndChangesNothing()
+    {
+        var response = await _client.PostAsJsonAsync(ChangePasswordUrl,
+            new { currentPassword = "abc", newPassword = "NewPass1!", confirmPassword = "NewPass1!" });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(AbcHash, (await PasswordOf("helen")).Hash);
+    }
+
+    [Fact]
+    public async Task ChangePassword_Responses_NeverContainPasswordsOrHashes()
+    {
+        var failure = await (await ChangePassword("wrong", "NewPass1!", "NewPass1!")).Content.ReadAsStringAsync();
+        var success = await (await ChangePassword("abc", "NewPass1!", "NewPass1!")).Content.ReadAsStringAsync();
+
+        foreach (var body in new[] { failure, success })
+        {
+            Assert.DoesNotContain("NewPass1!", body);
+            Assert.DoesNotContain(AbcHash, body, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("hash", body, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     private async Task<string> IssueToken()
     {
         var response = await Login("helen", "abc");
