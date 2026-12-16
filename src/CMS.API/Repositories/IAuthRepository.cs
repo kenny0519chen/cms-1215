@@ -1,0 +1,13 @@
+using CMS.API.Models;
+
+namespace CMS.API.Repositories;
+
+public interface IAuthRepository
+{
+    /// <summary>
+    /// Checks the credentials and builds the profile with a 24-hour access token.
+    /// Returns null if the user is unknown, inactive or the password is wrong.
+    /// </summary>
+    /// <exception cref="Data.SigningKeyNotConfiguredException">There is no usable signing key.</exception>
+    Task<UserProfile?> LoginAsync(LoginRequest request, CancellationToken ct = default);
+}
