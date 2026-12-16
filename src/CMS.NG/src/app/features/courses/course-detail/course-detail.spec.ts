@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
+import QRCode from 'qrcode';
 import { of, throwError } from 'rxjs';
 import { AZURE, CCNA } from '../course.fixtures.spec';
 import { CourseService } from '../course.service';
@@ -57,5 +58,43 @@ describe('CourseDetail', () => {
 
     expect(element.querySelector('p-message')?.textContent).toContain('找不到資料');
     expect(element.querySelector('dl')).toBeNull();
+  });
+
+  describe('QR code', () => {
+    async function renderQr(): Promise<{ element: HTMLElement }> {
+      const fixture = TestBed.createComponent(CourseDetail);
+      fixture.componentRef.setInput('id', '1');
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return { element: fixture.nativeElement };
+    }
+
+    it('encodes the course URL and shows the CourseId as title', async () => {
+      service.getById.and.returnValue(of(AZURE));
+      const spy = spyOn(QRCode, 'toDataURL').and.resolveTo('data:image/png;base64,AAAA' as never);
+
+      const { element } = await renderQr();
+
+      expect(spy.calls.mostRecent().args[0]).toBe(
+        `https://www.uuu.com.tw/Course/Show/${AZURE.pkid}/${AZURE.courseId}`,
+      );
+      expect(element.querySelector('figcaption')?.textContent?.trim()).toBe(AZURE.courseId);
+      expect(element.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,AAAA');
+    });
+
+    it('downloads a real PNG named after the CourseId', async () => {
+      service.getById.and.returnValue(of(AZURE));
+      let link: HTMLAnchorElement | undefined;
+      spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function (this: HTMLAnchorElement) {
+        link = this;
+      });
+
+      const { element } = await renderQr();
+      element.querySelector<HTMLButtonElement>('figure button')!.click();
+
+      expect(link?.download).toBe(`${AZURE.courseId}.png`);
+      expect(link?.href).toMatch(/^data:image\/png;base64,/);
+    });
   });
 });

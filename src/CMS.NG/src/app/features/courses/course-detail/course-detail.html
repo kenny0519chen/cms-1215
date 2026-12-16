@@ -39,6 +39,15 @@
       <dt>課程群組</dt>
       <dd>{{ course.courseGroup?.description || '—' }}</dd>
     </dl>
+    @if (qrImage(); as image) {
+      <figure class="qr">
+        <figcaption>{{ course.courseId }}</figcaption>
+        <img [src]="image" [alt]="'QR Code ' + course.courseId" />
+        <button pButton type="button" severity="secondary" (click)="download()">
+          <i class="pi pi-download" pButtonIcon></i><span pButtonLabel>下載 QR Code</span>
+        </button>
+      </figure>
+    }
   </section>
 
   <section class="card">
