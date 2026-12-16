@@ -4,7 +4,7 @@
 - Don't pre-check constraints: catch `SqlException` via `Data/SqlErrors.cs`, return `Problem(...)` with a Chinese `detail` (shown to users).
 - Keyword filters: `SqlLike.Contains`.
 - Write a row and its n-n links in one transaction.
-- Every Insert / Update / Delete of a business table writes a `RowAudit` row through `RowAuditWriter` on the same connection and transaction (load the row with `RowAuditWriter.LoadRowAsync` before and after). Test databases get the `RowAudit` table from `ApiFixture`.
+- Audit writes: see "Cross-Cutting Conventions" in the root `CLAUDE.md`. Test databases get the `RowAudit` table from `ApiFixture`.
 - Tests on tables outside `auth.sql` must extend `ApiFixture` to load their scripts.
 
 ## AppRole (reference implementation)
