@@ -98,6 +98,13 @@ public class MenuRepository(IDbConnectionFactory connectionFactory, RowAuditWrit
         return true;
     }
 
+    public Task<bool> MoveGroupAsync(int pkid, MenuMoveDirection direction, CancellationToken ct = default) =>
+        MoveAsync(GroupTable, "1 = 1", pkid, direction, ct);
+
+    public Task<bool> MoveItemAsync(int pkid, MenuMoveDirection direction, CancellationToken ct = default) =>
+        MoveAsync(ItemTable, "MenuGroupId = (SELECT MenuGroupId FROM MenuItem WHERE pkid = @pkid)",
+            pkid, direction, ct);
+
     public async Task<MenuItem?> GetItemAsync(int pkid, CancellationToken ct = default)
     {
         await using var connection = await connectionFactory.OpenAsync(ct);
@@ -202,6 +209,43 @@ public class MenuRepository(IDbConnectionFactory connectionFactory, RowAuditWrit
             transaction, cancellationToken: ct));
         await transaction.CommitAsync(ct);
         return true;
+    }
+
+    /// <summary>
+    /// Swaps the SortOrder of a row and the one before or after it among its siblings, the rows that match
+    /// <paramref name="siblings"/>. The numbers may have gaps. False when there is no such row.
+    /// </summary>
+    private async Task<bool> MoveAsync(
+        string table, string siblings, int pkid, MenuMoveDirection direction, CancellationToken ct)
+    {
+        await using var connection = await connectionFactory.OpenAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+
+        // The lock keeps the order as read until both rows are written.
+        var rows = (await connection.QueryAsync<(int Pkid, int SortOrder)>(new CommandDefinition(
+            $"SELECT pkid, SortOrder FROM {table} WITH (UPDLOCK, HOLDLOCK) WHERE {siblings} ORDER BY SortOrder, pkid",
+            new { pkid }, transaction, cancellationToken: ct))).ToList();
+
+        var index = rows.FindIndex(r => r.Pkid == pkid);
+        if (index < 0) return false;
+        var other = direction == MenuMoveDirection.Up ? index - 1 : index + 1;
+        // The first row cannot go up, nor the last one down.
+        if (other < 0 || other >= rows.Count) return true;
+
+        await SetSortOrderAsync(rows[index].Pkid, rows[other].SortOrder);
+        await SetSortOrderAsync(rows[other].Pkid, rows[index].SortOrder);
+        await transaction.CommitAsync(ct);
+        return true;
+
+        async Task SetSortOrderAsync(int id, int sortOrder)
+        {
+            var before = await RowAuditWriter.LoadRowAsync(connection, transaction, table, id, lockRow: true, ct: ct);
+            await connection.ExecuteAsync(new CommandDefinition(
+                $"UPDATE {table} SET SortOrder = @sortOrder WHERE pkid = @id",
+                new { id, sortOrder }, transaction, cancellationToken: ct));
+            var after = await RowAuditWriter.LoadRowAsync(connection, transaction, table, id, ct: ct);
+            await audit.LogUpdate(table, before!, after!, connection, transaction, ct);
+        }
     }
 
     private static string RouteOf(AuditRow item) => (string)item.Single(c => c.Key == "Route").Value!;

@@ -82,6 +82,8 @@ public class MenuItemsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFi
     [InlineData("POST", "")]
     [InlineData("PUT", "")]
     [InlineData("DELETE", "/1")]
+    [InlineData("POST", "/2/move-up")]
+    [InlineData("POST", "/2/move-down")]
     public async Task Every_operation_is_for_Admins_only(string method, string path)
     {
         HttpRequestMessage Request() => new(new HttpMethod(method), Url + path)
@@ -220,11 +222,58 @@ public class MenuItemsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFi
         await _client.PutAsJsonAsync(Url, Body("/menus", AdminGroup, "選單管理", "Menu", "pi pi-bars", pkid: MenuEditorItem));
     }
 
+    private Task<HttpResponseMessage> Move(int pkid, string direction) =>
+        _client.PostAsync($"{Url}/{pkid}/move-{direction}", null);
+
+    private async Task<string[]> SidebarRoutes(string label) =>
+        (await _client.GetFromJsonAsync<MenuGroup[]>("/api/menu"))!
+            .Single(g => g.LabelEn == label).Items.Select(i => i.Route).ToArray();
+
+    [Fact]
+    public async Task An_item_swaps_places_with_its_neighbour_and_both_are_audited()
+    {
+        var first = await Create("/first");
+        var gone = await Create("/gone");
+        var last = await Create("/last");
+        // Deleting leaves a gap in the numbering.
+        await _client.DeleteAsync($"{Url}/{gone.Pkid}");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await Move(last.Pkid, "up")).StatusCode);
+
+        Assert.Equal(["/partners", "/course-groups", "/courses", "/last", "/first"], await SidebarRoutes("Course"));
+        foreach (var pkid in new[] { first.Pkid, last.Pkid })
+        {
+            var latest = (await History(pkid))[0];
+            Assert.Equal(("Update", "SortOrder", "Tester"), (latest.ActionType, latest.ActionDesc, latest.UserName));
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, (await Move(last.Pkid, "down")).StatusCode);
+
+        Assert.Equal(["/partners", "/course-groups", "/courses", "/first", "/last"], await SidebarRoutes("Course"));
+    }
+
+    [Fact]
+    public async Task An_item_moves_only_within_its_group()
+    {
+        var last = await Create("/last");
+
+        // The first and the last of the Course group, which has other groups' items on both sides.
+        Assert.Equal(HttpStatusCode.NoContent, (await Move(5, "up")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Move(last.Pkid, "down")).StatusCode);
+
+        Assert.Equal(["/partners", "/course-groups", "/courses", "/last"], await Routes(CourseGroup));
+        Assert.Equal(["/app-roles", "/app-users", "/publish-statuses", "/menus", "/menu-permissions"], await Routes(AdminGroup));
+        Assert.Empty(await History(5));
+        Assert.Single(await History(last.Pkid)); // the insert only
+    }
+
     [Fact]
     public async Task An_item_that_does_not_exist_is_not_found()
     {
         Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{Url}/999")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.PutAsJsonAsync(Url, Body("/x", pkid: 999))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.DeleteAsync($"{Url}/999")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Move(999, "up")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Move(999, "down")).StatusCode);
     }
 }

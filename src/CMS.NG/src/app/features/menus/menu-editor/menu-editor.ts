@@ -7,6 +7,7 @@ import { showHttpError } from '@core/utils/http-error.util';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { Observable } from 'rxjs';
+import { MoveDirection } from '../menu-group.model';
 import { MenuGroupService } from '../menu-group.service';
 import { MenuItemService } from '../menu-item.service';
 
@@ -44,6 +45,30 @@ export class MenuEditor implements OnInit {
     );
   }
 
+  moveGroup(group: MenuGroup, direction: MoveDirection): void {
+    this.move(this.service.move(group.pkid, direction));
+  }
+
+  moveItem(item: MenuItem, direction: MoveDirection): void {
+    this.move(this.itemService.move(item.pkid, direction));
+  }
+
+  /** A refused move means the tree is stale, so it is reloaded either way. */
+  private move(request: Observable<void>): void {
+    request.subscribe({
+      next: () => this.reload(),
+      error: (error) => {
+        showHttpError(this.messages, '移動失敗', error);
+        this.reload();
+      },
+    });
+  }
+
+  private reload(): void {
+    this.menu.load();
+    this.load();
+  }
+
   private confirmThenDelete(header: string, message: string, name: string, remove: () => Observable<void>): void {
     this.confirmation.confirm({
       header,
@@ -57,8 +82,7 @@ export class MenuEditor implements OnInit {
         remove().subscribe({
           next: () => {
             this.messages.add({ severity: 'success', summary: '已刪除', detail: name });
-            this.menu.load();
-            this.load();
+            this.reload();
           },
           error: (error) => showHttpError(this.messages, '刪除失敗', error),
         }),

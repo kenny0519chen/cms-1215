@@ -43,6 +43,8 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
     [InlineData("POST", "")]
     [InlineData("PUT", "")]
     [InlineData("DELETE", "/1")]
+    [InlineData("POST", "/2/move-up")]
+    [InlineData("POST", "/2/move-down")]
     public async Task Every_operation_is_for_Admins_only(string method, string path)
     {
         HttpRequestMessage Request() => new(new HttpMethod(method), Url + path)
@@ -139,11 +141,54 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
         Assert.Empty(await History(1));
     }
 
+    private Task<HttpResponseMessage> Move(int pkid, string direction) =>
+        _client.PostAsync($"{Url}/{pkid}/move-{direction}", null);
+
+    private async Task<string[]> GroupNames() => (await GetTree()).Select(g => g.LabelEn).ToArray();
+
+    [Fact]
+    public async Task A_group_swaps_places_with_its_neighbour_and_both_are_audited()
+    {
+        var first = await Create("甲", "First");
+        var gone = await Create("乙", "Gone");
+        var last = await Create("丙", "Last");
+        // Deleting leaves a gap in the numbering.
+        await _client.DeleteAsync($"{Url}/{gone.Pkid}");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await Move(last.Pkid, "up")).StatusCode);
+
+        Assert.Equal(["Admin", "Course", "Home", "Last", "First"], await GroupNames());
+        foreach (var pkid in new[] { first.Pkid, last.Pkid })
+        {
+            var latest = (await History(pkid))[0];
+            Assert.Equal(("Update", "SortOrder", "Tester"), (latest.ActionType, latest.ActionDesc, latest.UserName));
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, (await Move(last.Pkid, "down")).StatusCode);
+
+        Assert.Equal(["Admin", "Course", "Home", "First", "Last"], await GroupNames());
+    }
+
+    [Fact]
+    public async Task The_first_group_cannot_move_up_nor_the_last_one_down()
+    {
+        var last = await Create("甲", "Last");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await Move(1, "up")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Move(last.Pkid, "down")).StatusCode);
+
+        Assert.Equal(["Admin", "Course", "Home", "Last"], await GroupNames());
+        Assert.Empty(await History(1));
+        Assert.Single(await History(last.Pkid)); // the insert only
+    }
+
     [Fact]
     public async Task A_group_that_does_not_exist_is_not_found()
     {
         Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{Url}/999")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.PutAsJsonAsync(Url, Body("甲", "A", pkid: 999))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.DeleteAsync($"{Url}/999")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Move(999, "up")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Move(999, "down")).StatusCode);
     }
 }

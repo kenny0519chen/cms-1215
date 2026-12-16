@@ -30,6 +30,7 @@ The frontend's API URL comes from `src/environments/`; there is no dev proxy.
 - Deleting an AppRole removes its grants, so it needs the menu tables: without `menu.sql` the delete fails. Tests that delete roles use `MenuApiFixture`.
 - The route picker offers the pages in `src/CMS.NG/src/app/core/menu/app-pages.ts`; add every new page there, with `adminOnly` matching its route guard. Only the UI stops an Admin-only page from being visible to all.
 - The server refuses to delete or re-route the `/menus` item.
+- The up/down buttons on `/menus` swap `SortOrder` with the neighbouring group, or item of the same group (`POST …/{id}/move-up`, `move-down`); the numbers may have gaps.
 - The menu only controls what is shown; API authorization and route guards do not read it.
 
 ## Backend test database

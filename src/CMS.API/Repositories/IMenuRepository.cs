@@ -12,6 +12,12 @@ public enum MenuItemChange
     Protected,
 }
 
+public enum MenuMoveDirection
+{
+    Up,
+    Down,
+}
+
 public interface IMenuRepository
 {
     /// <summary>
@@ -34,6 +40,15 @@ public interface IMenuRepository
 
     /// <summary>False when there is no such group. A group with items fails on the foreign key.</summary>
     Task<bool> DeleteGroupAsync(int pkid, CancellationToken ct = default);
+
+    /// <summary>
+    /// Swaps a group with its neighbour; the first cannot go up nor the last down, which changes nothing.
+    /// False when there is no such group.
+    /// </summary>
+    Task<bool> MoveGroupAsync(int pkid, MenuMoveDirection direction, CancellationToken ct = default);
+
+    /// <summary>The same for an item among those of its group.</summary>
+    Task<bool> MoveItemAsync(int pkid, MenuMoveDirection direction, CancellationToken ct = default);
 
     /// <summary>One item; null when there is none.</summary>
     Task<MenuItem?> GetItemAsync(int pkid, CancellationToken ct = default);
