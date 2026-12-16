@@ -5,7 +5,8 @@ using Dapper;
 
 namespace CMS.API.Tests;
 
-public class AppRolesApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, IAsyncLifetime
+// Deleting a role also clears its menu grants, so the menu tables are needed.
+public class AppRolesApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFixture>, IAsyncLifetime
 {
     private const string Url = "/api/app-roles";
     private readonly HttpClient _client = fixture.CreateAuthenticatedClient();

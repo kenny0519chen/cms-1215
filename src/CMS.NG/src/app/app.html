@@ -14,26 +14,27 @@
   </div>
 
   <nav aria-label="主選單">
-    @for (group of visibleGroups(); track group.label) {
-      @let open = !sidebarCollapsed() && openGroups().has(group.label);
+    @for (group of menu.groups(); track group.pkid) {
+      @let open = !sidebarCollapsed() && !closedGroups().has(group.pkid);
+      @let label = group.labelZh + ' ' + group.labelEn;
       <button
         type="button"
         class="nav-group"
         [attr.aria-expanded]="open"
-        [attr.aria-label]="group.label"
-        (click)="toggleGroup(group.label)"
+        [attr.aria-label]="label"
+        (click)="toggleGroup(group.pkid)"
       >
         <i [class]="group.icon"></i>
         @if (!sidebarCollapsed()) {
-          <span>{{ group.label }}</span>
+          <span>{{ label }}</span>
           <i class="pi" [class.pi-angle-down]="open" [class.pi-angle-right]="!open"></i>
         }
       </button>
       @if (open) {
-        @for (item of group.items; track item.route) {
+        @for (item of group.items; track item.pkid) {
           <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" ariaCurrentWhenActive="page">
             <i [class]="item.icon"></i>
-            <span>{{ item.label }}</span>
+            <span>{{ item.labelZh }} {{ item.labelEn }}</span>
           </a>
         }
       }

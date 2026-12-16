@@ -1,0 +1,15 @@
+.icon-field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  p-select {
+    flex: 1;
+  }
+}
+
+.icon-preview {
+  width: 1.5rem;
+  font-size: 1.5rem;
+  text-align: center;
+}

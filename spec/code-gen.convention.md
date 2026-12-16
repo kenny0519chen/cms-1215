@@ -38,7 +38,8 @@
   - `p-multiselect` for n-n: `[maxSelectedLabels]="9999"`; wrap chips via `::ng-deep`
 
   ### Sidebar nav
-  - Add entry under the appropriate nav group in `app.html` / `app.ts`
+  - The sidebar comes from the database, not from code: add a `MenuItem` row under the appropriate `MenuGroup` to the seed in `database/menu.sql`, and insert the same row by hand into databases that already have the menu tables
+  - Add the page to `src/CMS.NG/src/app/core/menu/app-pages.ts` as well, with `adminOnly` matching its route guard: the menu editor's route picker offers only those pages
   
  
   ## Special Types

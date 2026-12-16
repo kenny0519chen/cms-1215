@@ -1,0 +1,18 @@
+<label for="icon">圖示 <span class="required">*</span></label>
+<div class="icon-field">
+  <i class="icon-preview {{ control().value }}" aria-hidden="true"></i>
+  <p-select
+    inputId="icon"
+    [formControl]="control()"
+    [options]="icons"
+    [filter]="true"
+    placeholder="請選擇圖示"
+    [fluid]="true"
+  >
+    <ng-template #selectedItem let-icon><i [class]="icon"></i> {{ icon }}</ng-template>
+    <ng-template #item let-icon><i [class]="icon"></i>&nbsp;{{ icon }}</ng-template>
+  </p-select>
+</div>
+@if (showError(control())) {
+  <small class="error">請選擇圖示。</small>
+}

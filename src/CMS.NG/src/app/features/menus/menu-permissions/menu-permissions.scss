@@ -1,0 +1,26 @@
+.node {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// Keeps the heading level with its checkbox.
+.node h2 {
+  margin: 0;
+}
+
+ul {
+  margin: 0.75rem 0 0;
+  padding: 0 0 0 1.75rem;
+  list-style: none;
+}
+
+li {
+  padding: 0.25rem 0;
+}
+
+.reason,
+.empty {
+  font-size: 0.8125rem;
+  color: #64748b;
+}

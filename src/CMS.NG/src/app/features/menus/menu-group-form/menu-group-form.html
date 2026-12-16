@@ -1,0 +1,25 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <header class="page-header">
+    <h1>{{ isEdit() ? '編輯選單群組' : '新增選單群組' }}</h1>
+    <div class="actions">
+      @if (isEdit() && ready()) {
+        <app-row-audit-badge tableName="MenuGroup" [pkid]="recordPkid()" />
+      }
+      <a pButton severity="secondary" routerLink="/menus">
+        <i class="pi pi-times" pButtonIcon></i><span pButtonLabel>取消</span>
+      </a>
+      <p-button type="submit" label="儲存" icon="pi pi-check" [loading]="saving()" [disabled]="!ready()" />
+    </div>
+  </header>
+
+  @if (error(); as error) {
+    <p-message severity="error">{{ error }}</p-message>
+  } @else {
+    <section class="card">
+      <h2>群組資料</h2>
+      <app-menu-label-field [control]="form.controls.labelZh" inputId="labelZh" label="中文名稱" />
+      <app-menu-label-field [control]="form.controls.labelEn" inputId="labelEn" label="英文名稱" />
+      <app-menu-icon-field [control]="form.controls.icon" />
+    </section>
+  }
+</form>

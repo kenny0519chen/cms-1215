@@ -1,0 +1,72 @@
+<header class="page-header">
+  <h1>選單授權 Menu Permission <span class="subtitle">各角色在側邊選單看得到的項目</span></h1>
+  <div class="actions">
+    <p-button
+      label="儲存"
+      icon="pi pi-check"
+      [loading]="saving()"
+      [disabled]="!tree().length || isAdminRole()"
+      (onClick)="save()"
+    />
+  </div>
+</header>
+
+<section class="card">
+  <div class="field">
+    <label for="role">角色</label>
+    <p-select
+      inputId="role"
+      [options]="roles()"
+      optionLabel="label"
+      optionValue="roleId"
+      placeholder="請選擇角色"
+      [disabled]="saving()"
+      [ngModel]="roleId()"
+      (ngModelChange)="selectRole($event)"
+      [fluid]="true"
+    />
+    <small>授權只控制選單顯示，不影響頁面與 API 的存取權限。</small>
+    @if (isAdminRole()) {
+      <small>Admin 固定看得到所有選單項目。</small>
+    }
+  </div>
+</section>
+
+@for (node of tree(); track node.group.pkid) {
+  <section class="card group">
+    <div class="node">
+      <p-checkbox
+        [inputId]="'group-' + node.group.pkid"
+        [binary]="true"
+        [ngModel]="node.checked"
+        [indeterminate]="node.partial"
+        [disabled]="node.locked || saving()"
+        (onChange)="toggleGroup(node)"
+      />
+      <h2>
+        <label [for]="'group-' + node.group.pkid">
+          <i [class]="node.group.icon"></i> {{ node.group.labelZh }} {{ node.group.labelEn }}
+        </label>
+      </h2>
+    </div>
+    <ul>
+      @for (child of node.items; track child.item.pkid) {
+        <li class="node">
+          <p-checkbox
+            [inputId]="'item-' + child.item.pkid"
+            [binary]="true"
+            [ngModel]="child.checked"
+            [disabled]="child.locked || saving()"
+            (onChange)="toggleItem(child)"
+          />
+          <label [for]="'item-' + child.item.pkid">{{ child.item.labelZh }} {{ child.item.labelEn }}</label>
+          @if (child.reason) {
+            <span class="reason">{{ child.reason }}</span>
+          }
+        </li>
+      } @empty {
+        <li class="empty">尚無項目</li>
+      }
+    </ul>
+  </section>
+}

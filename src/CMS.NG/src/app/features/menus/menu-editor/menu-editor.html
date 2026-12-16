@@ -1,0 +1,58 @@
+<header class="page-header">
+  <h1>選單管理 Menu <span class="subtitle">側邊選單的群組與項目</span></h1>
+  <div class="actions">
+    <a pButton routerLink="/menus/groups/new"><i class="pi pi-plus" pButtonIcon></i><span pButtonLabel>新增群組</span></a>
+    <a pButton routerLink="/menus/items/new"><i class="pi pi-plus" pButtonIcon></i><span pButtonLabel>新增項目</span></a>
+  </div>
+</header>
+
+@for (group of groups(); track group.pkid; let firstGroup = $first, lastGroup = $last) {
+  <section class="card group">
+    <div class="group-header">
+      <h2><i [class]="group.icon"></i> {{ group.labelZh }} {{ group.labelEn }}</h2>
+      <div class="group-actions">
+        <button pButton type="button" [text]="true" size="small" severity="secondary" title="上移群組" aria-label="上移群組" [disabled]="firstGroup" (click)="moveGroup(group, 'up')">
+          <i class="pi pi-arrow-up" pButtonIcon></i>
+        </button>
+        <button pButton type="button" [text]="true" size="small" severity="secondary" title="下移群組" aria-label="下移群組" [disabled]="lastGroup" (click)="moveGroup(group, 'down')">
+          <i class="pi pi-arrow-down" pButtonIcon></i>
+        </button>
+        <a pButton [text]="true" size="small" severity="info" title="編輯群組" aria-label="編輯群組" [routerLink]="['/menus/groups', group.pkid, 'edit']">
+          <i class="pi pi-pencil" pButtonIcon></i>
+        </a>
+        <button pButton type="button" [text]="true" size="small" severity="danger" title="刪除群組" aria-label="刪除群組" (click)="confirmDelete(group)">
+          <i class="pi pi-trash" pButtonIcon></i>
+        </button>
+      </div>
+    </div>
+    @if (group.items.length) {
+      <ul>
+        @for (item of group.items; track item.pkid; let firstItem = $first, lastItem = $last) {
+          <li>
+            <i [class]="item.icon"></i>
+            {{ item.labelZh }} {{ item.labelEn }}
+            <span class="route">{{ item.route }}</span>
+            <span class="item-actions">
+              <button pButton type="button" [text]="true" size="small" severity="secondary" title="上移項目" aria-label="上移項目" [disabled]="firstItem" (click)="moveItem(item, 'up')">
+                <i class="pi pi-arrow-up" pButtonIcon></i>
+              </button>
+              <button pButton type="button" [text]="true" size="small" severity="secondary" title="下移項目" aria-label="下移項目" [disabled]="lastItem" (click)="moveItem(item, 'down')">
+                <i class="pi pi-arrow-down" pButtonIcon></i>
+              </button>
+              <a pButton [text]="true" size="small" severity="info" title="編輯項目" aria-label="編輯項目" [routerLink]="['/menus/items', item.pkid, 'edit']">
+                <i class="pi pi-pencil" pButtonIcon></i>
+              </a>
+              <button pButton type="button" [text]="true" size="small" severity="danger" title="刪除項目" aria-label="刪除項目" (click)="confirmDeleteItem(item)">
+                <i class="pi pi-trash" pButtonIcon></i>
+              </button>
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty">尚無項目</p>
+    }
+  </section>
+} @empty {
+  <p class="empty">{{ loading() ? '載入中…' : '沒有資料' }}</p>
+}
