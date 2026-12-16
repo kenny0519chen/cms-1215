@@ -15,3 +15,17 @@ Admin app over an existing SQL Server database: .NET 9 API with Dapper (`src/CMS
 
 - Backend, in `src`: `dotnet test CMS.sln` (one test: `--filter "FullyQualifiedName~Name"`)
 - Frontend, in `src/CMS.NG`: `npx ng test --watch=false --browsers=ChromeHeadless`; `npx ng build`
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `kenny0519chen/cms-1215` (`gh` CLI); external PRs are not a triage surface. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles, plus `spec` to mark spec issues. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
