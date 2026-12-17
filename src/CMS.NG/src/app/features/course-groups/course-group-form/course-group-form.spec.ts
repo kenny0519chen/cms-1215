@@ -4,11 +4,11 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { of, Subject, throwError } from 'rxjs';
-import { MICROSOFT } from '../course-group.fixtures.spec';
+import { MICROSOFT } from '../course-group.fixtures';
 import { CourseGroup } from '../course-group.model';
 import { CourseGroupService } from '../course-group.service';
 import { CourseGroupForm } from './course-group-form';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('CourseGroupForm', () => {
   let service: jasmine.SpyObj<CourseGroupService>;

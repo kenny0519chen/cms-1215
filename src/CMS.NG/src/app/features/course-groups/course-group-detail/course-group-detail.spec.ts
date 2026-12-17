@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { MICROSOFT } from '../course-group.fixtures.spec';
+import { MICROSOFT } from '../course-group.fixtures';
 import { CourseGroupService } from '../course-group.service';
 import { CourseGroupDetail } from './course-group-detail';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('CourseGroupDetail', () => {
   let service: jasmine.SpyObj<CourseGroupService>;

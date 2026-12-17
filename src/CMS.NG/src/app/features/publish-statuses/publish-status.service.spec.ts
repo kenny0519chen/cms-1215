@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { LookupService } from '@core/services/lookup.service';
 import { environment } from '@env/environment';
-import { DRAFT, PUBLISHED } from './publish-status.fixtures.spec';
+import { DRAFT, PUBLISHED } from './publish-status.fixtures';
 import { PublishStatusService } from './publish-status.service';
 
 describe('PublishStatusService', () => {

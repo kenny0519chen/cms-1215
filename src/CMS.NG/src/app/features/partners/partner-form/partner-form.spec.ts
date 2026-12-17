@@ -4,11 +4,11 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { of, Subject, throwError } from 'rxjs';
-import { CISCO, MICROSOFT } from '../partner.fixtures.spec';
+import { CISCO, MICROSOFT } from '../partner.fixtures';
 import { Partner } from '../partner.model';
 import { PartnerService } from '../partner.service';
 import { PartnerForm } from './partner-form';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('PartnerForm', () => {
   let service: jasmine.SpyObj<PartnerService>;

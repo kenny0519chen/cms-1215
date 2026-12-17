@@ -27,13 +27,13 @@
 >
   <ng-template #header>
     <tr>
-      <th pSortableColumn="date">日期 <p-sortIcon field="date" /></th>
-      <th pSortableColumn="userName">使用者 <p-sortIcon field="userName" /></th>
-      <th pSortableColumn="project">專案 <p-sortIcon field="project" /></th>
-      <th pSortableColumn="model">模型 <p-sortIcon field="model" /></th>
-      <th pSortableColumn="tokensIn" class="number">Tokens in <p-sortIcon field="tokensIn" /></th>
-      <th pSortableColumn="tokensOut" class="number">Tokens out <p-sortIcon field="tokensOut" /></th>
-      <th pSortableColumn="cost" class="number">費用 (USD) <p-sortIcon field="cost" /></th>
+      <th scope="col" pSortableColumn="date">日期 <p-sortIcon field="date" /></th>
+      <th scope="col" pSortableColumn="userName">使用者 <p-sortIcon field="userName" /></th>
+      <th scope="col" pSortableColumn="project">專案 <p-sortIcon field="project" /></th>
+      <th scope="col" pSortableColumn="model">模型 <p-sortIcon field="model" /></th>
+      <th scope="col" pSortableColumn="tokensIn" class="number">Tokens in <p-sortIcon field="tokensIn" /></th>
+      <th scope="col" pSortableColumn="tokensOut" class="number">Tokens out <p-sortIcon field="tokensOut" /></th>
+      <th scope="col" pSortableColumn="cost" class="number">費用 (USD) <p-sortIcon field="cost" /></th>
     </tr>
   </ng-template>
   <ng-template #body let-row>

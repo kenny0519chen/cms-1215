@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, provideRouter, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { adminGuard, authGuard } from './auth.guard';
-import { signIn } from './auth.testing.spec';
+import { signIn } from './auth.testing';
 
 describe('authGuard', () => {
   beforeEach(() => {

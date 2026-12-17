@@ -174,7 +174,7 @@ public class FeaturedPromoItemsApiTests(FeaturedPromoItemApiFixture fixture)
     };
 
     [Theory]
-    [MemberData(nameof(InvalidFields))]
+    [MemberData(nameof(InvalidFields), DisableDiscoveryEnumeration = true)]
     public async Task Create_and_update_return_400_for_invalid_field(string field, object? value)
     {
         var body = Body(pkid: 1);

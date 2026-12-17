@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { signIn } from '@core/auth/auth.testing.spec';
+import { signIn } from '@core/auth/auth.testing';
 import { isStrongPassword } from '@core/utils/password-policy';
 import { environment } from '@env/environment';
 import { ConfirmationService, MessageService } from 'primeng/api';

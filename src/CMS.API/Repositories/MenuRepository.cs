@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using CMS.API.Data;
 using CMS.API.Models;
 using Dapper;
@@ -215,6 +216,7 @@ public class MenuRepository(IDbConnectionFactory connectionFactory, RowAuditWrit
     /// Swaps the SortOrder of a row and the one before or after it among its siblings, the rows that match
     /// <paramref name="siblings"/>. The numbers may have gaps. False when there is no such row.
     /// </summary>
+    [SuppressMessage("Security", "S2077", Justification = "Only code constants are put into the SQL text; values are passed as parameters.")]
     private async Task<bool> MoveAsync(
         string table, string siblings, int pkid, MenuMoveDirection direction, CancellationToken ct)
     {

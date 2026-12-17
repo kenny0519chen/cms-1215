@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '@env/environment';
-import { ADMIN, USER } from './app-role.fixtures.spec';
+import { ADMIN, USER } from './app-role.fixtures';
 import { AppRoleRequest } from './app-role.model';
 import { AppRoleService } from './app-role.service';
 

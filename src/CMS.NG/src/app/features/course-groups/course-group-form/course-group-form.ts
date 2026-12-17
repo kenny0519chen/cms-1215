@@ -81,7 +81,7 @@ export class CourseGroupForm implements OnInit {
     save$.subscribe({
       next: () => {
         this.messages.add({ severity: 'success', summary: '已儲存', detail: request.description });
-        this.router.navigate(['/course-groups']);
+        void this.router.navigate(['/course-groups']);
       },
       error: (error) => {
         this.saving.set(false);

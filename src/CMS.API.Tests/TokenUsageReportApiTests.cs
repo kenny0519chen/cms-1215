@@ -127,7 +127,7 @@ public class TokenUsageReportApiTests(TokenUsageApiFixture fixture) : IClassFixt
     };
 
     [Theory]
-    [MemberData(nameof(InvalidEntries))]
+    [MemberData(nameof(InvalidEntries), DisableDiscoveryEnumeration = true)]
     public async Task InvalidReport_IsRejectedWhole_NamingTheEntry(string errorKey, object[] entries)
     {
         var dev = await DeveloperAsync();

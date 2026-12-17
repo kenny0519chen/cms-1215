@@ -7,6 +7,10 @@ namespace CMS.API.Tests;
 
 public class AppUsersApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, IAsyncLifetime
 {
+    private static readonly string[] RepeatedRoleIds = ["Admin", "Editor", "ADMIN"];
+    private static readonly string[] UnknownRoleIds = ["ghost"];
+    private static readonly string[] EditorRoleIds = ["Editor"];
+
     private const string Url = "/api/app-users";
 
     // SHA-256 of "abc", the published test vector.
@@ -147,7 +151,7 @@ public class AppUsersApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, I
             userId = " 王 Wang ",
             userName = "小王",
             isActive = false,
-            roleIds = new[] { "Admin", "Editor", "ADMIN" },
+            roleIds = RepeatedRoleIds,
         });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -237,7 +241,7 @@ public class AppUsersApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, I
     public async Task Create_with_unknown_role_returns_400_and_rolls_back()
     {
         var response = await _client.PostAsJsonAsync(Url,
-            new { userId = "new", userName = "New", isActive = true, roleIds = new[] { "ghost" } });
+            new { userId = "new", userName = "New", isActive = true, roleIds = UnknownRoleIds });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{Url}/new")).StatusCode);
@@ -257,7 +261,7 @@ public class AppUsersApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, I
             userId = "helen",
             userName = "Helen",
             isActive = false,
-            roleIds = new[] { "Editor" },
+            roleIds = EditorRoleIds,
             passwordHash = "injected",
             passwordUpdatedTime = "2020-01-01T00:00:00",
         });
@@ -302,7 +306,7 @@ public class AppUsersApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, I
     {
         var helen = await GetUser("helen");
         var response = await _client.PutAsJsonAsync(Url,
-            new { pkid = helen.Pkid, userId = "helen", userName = "X", isActive = true, roleIds = new[] { "ghost" } });
+            new { pkid = helen.Pkid, userId = "helen", userName = "X", isActive = true, roleIds = UnknownRoleIds });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var unchanged = await GetUser("helen");

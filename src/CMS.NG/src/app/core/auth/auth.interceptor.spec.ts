@@ -5,7 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { environment } from '@env/environment';
 import { MessageService } from 'primeng/api';
 import { authInterceptor } from './auth.interceptor';
-import { signIn } from './auth.testing.spec';
+import { signIn } from './auth.testing';
 
 describe('authInterceptor', () => {
   const url = `${environment.apiUrl}/courses`;

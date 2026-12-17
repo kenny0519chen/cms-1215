@@ -119,7 +119,7 @@ public class RowAuditWriterTests
         var same = new Derived { Pkid = 7, Code = "C-01", Title = "Intro", Hours = 3 };
 
         // UnusedConnectionFactory throws if it is used.
-        await WriterFor(null).LogUpdate("Course", Sample, same);
+        Assert.Null(await Record.ExceptionAsync(() => WriterFor(null).LogUpdate("Course", Sample, same)));
     }
 
     [Fact]

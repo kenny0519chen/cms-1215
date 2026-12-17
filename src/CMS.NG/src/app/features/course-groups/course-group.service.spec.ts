@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { LookupService } from '@core/services/lookup.service';
 import { environment } from '@env/environment';
-import { CISCO, MICROSOFT } from './course-group.fixtures.spec';
+import { CISCO, MICROSOFT } from './course-group.fixtures';
 import { CourseGroupService } from './course-group.service';
 
 describe('CourseGroupService', () => {

@@ -33,9 +33,9 @@
 >
   <ng-template #header>
     <tr>
-      <th pSortableColumn="pkid" class="col-pkid">主代碼 <p-sortIcon field="pkid" /></th>
-      <th pSortableColumn="description">群組名稱 <p-sortIcon field="description" /></th>
-      <th class="col-actions">操作</th>
+      <th scope="col" pSortableColumn="pkid" class="col-pkid">主代碼 <p-sortIcon field="pkid" /></th>
+      <th scope="col" pSortableColumn="description">群組名稱 <p-sortIcon field="description" /></th>
+      <th scope="col" class="col-actions">操作</th>
     </tr>
   </ng-template>
   <ng-template #body let-courseGroup>

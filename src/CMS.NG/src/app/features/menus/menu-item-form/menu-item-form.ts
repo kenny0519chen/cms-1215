@@ -116,7 +116,7 @@ export class MenuItemForm implements OnInit {
       next: () => {
         this.messages.add({ severity: 'success', summary: '已儲存', detail: item.labelZh });
         this.menu.load();
-        this.router.navigate(['/menus']);
+        void this.router.navigate(['/menus']);
       },
       error: (error) => {
         this.saving.set(false);

@@ -12,7 +12,7 @@ import {
   GROUP_LOOKUP,
   PARTNER_LOOKUP,
   STATUS_LOOKUP,
-} from '../course.fixtures.spec';
+} from '../course.fixtures';
 import { CourseService } from '../course.service';
 import { CourseList } from './course-list';
 

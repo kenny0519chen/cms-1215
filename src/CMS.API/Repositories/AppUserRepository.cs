@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Data.Common;
 using CMS.API.Data;
 using CMS.API.Models;
@@ -19,6 +20,7 @@ public class AppUserRepository(IDbConnectionFactory connectionFactory, RowAuditW
     public Task<IEnumerable<AppUser>> GetAllAsync(CancellationToken ct = default) =>
         QueryAsync(new AppUserQuery(), ct);
 
+    [SuppressMessage("Security", "S2077", Justification = "Only code constants are put into the SQL text; values are passed as parameters.")]
     public async Task<IEnumerable<AppUser>> QueryAsync(AppUserQuery query, CancellationToken ct = default)
     {
         var conditions = new List<string>();
@@ -128,7 +130,7 @@ public class AppUserRepository(IDbConnectionFactory connectionFactory, RowAuditW
         return true;
     }
 
-    private static Task InsertRolesAsync(
+    private static Task<int> InsertRolesAsync(
         DbConnection connection, DbTransaction transaction, AppUserRequest request, CancellationToken ct)
     {
         var rows = request.RoleIds

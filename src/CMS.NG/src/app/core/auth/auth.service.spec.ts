@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { environment } from '@env/environment';
 import { AuthService, PROFILE_KEY, rolesFromToken } from './auth.service';
-import { fakeToken, signIn } from './auth.testing.spec';
+import { fakeToken, signIn } from './auth.testing';
 
 describe('AuthService', () => {
   beforeEach(() => sessionStorage.clear());

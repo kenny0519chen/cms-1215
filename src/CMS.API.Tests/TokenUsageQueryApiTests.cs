@@ -34,7 +34,7 @@ public class TokenUsageQueryApiTests(TokenUsageApiFixture fixture) : IClassFixtu
         response.EnsureSuccessStatusCode();
     }
 
-    private async Task<JsonElement> QueryAsync(HttpClient client, object filters)
+    private static async Task<JsonElement> QueryAsync(HttpClient client, object filters)
     {
         var response = await client.PostAsJsonAsync(Url, filters);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

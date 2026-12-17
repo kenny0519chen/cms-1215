@@ -242,7 +242,7 @@ Existing group `課程管理 Course`, new entry `課程 Course`, icon `pi pi-gra
 ## Tests
 
 - Backend `CourseApiFixture` (loads `course.sql`, skips the duplicate `OtherInfo` batch like `CourseGroupApiFixture`) and `CoursesApiTests.cs`: list order and nav labels (null group), keyword (incl. literal wildcards), each FK / bool / date-range filter; get found / unknown / invalid; create success, pkid ignored, 400 for missing / blank / over-long / non-ASCII codes / unknown FK; update success / 404 / 400; delete success / 404 / 409 when linked via `CourseJobCategories` (link still exists) / 409 for a FAQ child.
-- Frontend: service, list, detail, form specs (`course.fixtures.spec.ts` shared); `app.spec.ts` sidebar entry.
+- Frontend: service, list, detail, form specs (`course.fixtures.ts` shared); `app.spec.ts` sidebar entry.
 
 ---
 

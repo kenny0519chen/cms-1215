@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using CMS.API.Data;
 using CMS.API.Models;
 using Dapper;
@@ -28,6 +29,7 @@ public class FeaturedPromoItemRepository(IDbConnectionFactory connectionFactory,
     public Task<IEnumerable<FeaturedPromoItem>> GetAllAsync(CancellationToken ct = default) =>
         QueryAsync(new FeaturedPromoItemQuery(), ct);
 
+    [SuppressMessage("Security", "S2077", Justification = "Only code constants are put into the SQL text; values are passed as parameters.")]
     public async Task<IEnumerable<FeaturedPromoItem>> QueryAsync(
         FeaturedPromoItemQuery query, CancellationToken ct = default)
     {

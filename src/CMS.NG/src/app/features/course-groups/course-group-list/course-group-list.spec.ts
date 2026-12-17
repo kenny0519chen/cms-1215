@@ -4,7 +4,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
-import { CISCO, MICROSOFT } from '../course-group.fixtures.spec';
+import { CISCO, MICROSOFT } from '../course-group.fixtures';
 import { CourseGroupService } from '../course-group.service';
 import { CourseGroupList } from './course-group-list';
 

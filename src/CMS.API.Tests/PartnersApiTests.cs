@@ -164,7 +164,7 @@ public class PartnersApiTests(PartnerApiFixture fixture) : IClassFixture<Partner
     }
 
     [Theory]
-    [MemberData(nameof(InvalidFields))]
+    [MemberData(nameof(InvalidFields), DisableDiscoveryEnumeration = true)]
     public async Task Create_and_update_return_400_for_invalid_input(string field, object? value)
     {
         var body = Body(pkid: 1);
