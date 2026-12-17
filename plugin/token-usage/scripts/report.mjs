@@ -78,7 +78,7 @@ function allSessions() {
     }
   }
   return [...sessions.values()].map((session) => {
-    const stats = [...session.files].sort().map((file) => statSync(file));
+    const stats = [...session.files].sort((a, b) => Number(a > b) - Number(a < b)).map((file) => statSync(file));
     return { ...session, signature: [VERSION, ...stats.map((s) => `${s.size}:${Math.floor(s.mtimeMs)}`)].join('|') };
   });
 }

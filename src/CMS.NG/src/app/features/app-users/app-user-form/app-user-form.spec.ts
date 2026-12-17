@@ -165,9 +165,10 @@ describe('AppUserForm', () => {
 
     describe('reset password to default', () => {
       const resetButton = () => fixture.nativeElement.querySelector('#resetPassword');
-      let shown: Confirmation;
+      let shown: Confirmation | undefined;
 
       beforeEach(() => {
+        shown = undefined;
         const confirmation = TestBed.inject(ConfirmationService);
         spyOn(confirmation, 'confirm').and.callFake((c) => {
           shown = c;
@@ -210,7 +211,7 @@ describe('AppUserForm', () => {
         component.confirmResetPassword();
         expect(service.resetPassword).not.toHaveBeenCalled();
 
-        shown.accept!();
+        shown!.accept!();
         expect(service.resetPassword).toHaveBeenCalledOnceWith('helen');
         expect(messages.add).toHaveBeenCalledOnceWith(jasmine.objectContaining({ severity: 'success' }));
         expect(component.resetting()).toBeFalse();
@@ -220,7 +221,7 @@ describe('AppUserForm', () => {
         const component = await render('helen');
 
         component.confirmResetPassword();
-        shown.reject?.();
+        shown!.reject?.();
 
         expect(service.resetPassword).not.toHaveBeenCalled();
       });
@@ -232,7 +233,7 @@ describe('AppUserForm', () => {
         const component = await render('helen');
 
         component.confirmResetPassword();
-        shown.accept!();
+        shown!.accept!();
 
         expect(messages.add).toHaveBeenCalledOnceWith(jasmine.objectContaining({ severity: 'error' }));
         expect(component.resetting()).toBeFalse();

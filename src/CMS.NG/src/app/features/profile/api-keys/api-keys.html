@@ -23,10 +23,10 @@
   <p-table [value]="keys()" size="small" [showGridlines]="true">
     <ng-template #header>
       <tr>
-        <th>名稱</th>
-        <th>建立時間</th>
-        <th>最後使用</th>
-        <th>狀態</th>
+        <th scope="col">名稱</th>
+        <th scope="col">建立時間</th>
+        <th scope="col">最後使用</th>
+        <th scope="col">狀態</th>
       </tr>
     </ng-template>
     <ng-template #body let-key>

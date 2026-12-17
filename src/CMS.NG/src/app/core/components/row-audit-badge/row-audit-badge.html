@@ -31,10 +31,10 @@
     <p-table [value]="items()" size="small" [scrollable]="true" scrollHeight="24rem">
       <ng-template #header>
         <tr>
-          <th>時間 DateTime</th>
-          <th>使用者 User</th>
-          <th>動作 Action</th>
-          <th>說明 Description</th>
+          <th scope="col">時間 DateTime</th>
+          <th scope="col">使用者 User</th>
+          <th scope="col">動作 Action</th>
+          <th scope="col">說明 Description</th>
         </tr>
       </ng-template>
       <ng-template #body let-item>
