@@ -18,6 +18,7 @@ Apply to every new feature.
 ### Row Audit
 
 - [ ] Every repository write (Insert / Update / Delete) logs through `RowAuditWriter` (`LogInsert` / `LogUpdate` / `LogDelete`), using the overload that takes the change's connection and transaction, so a failed change leaves no audit row.
+- [ ] Exception: the token usage tables (`TokenUsageSession`, `TokenUsageDaily`) are rewritten by machines at high frequency and write no audit rows. An API key's `LastUsedTime` update is not audited either.
 - [ ] Read rows with `RowAuditWriter.LoadRowAsync`: after an insert; before (`lockRow: true`) and after an update; before (`lockRow: true`) a delete. Pattern: `src/CMS.API/Repositories/PartnerRepository.cs`.
 - [ ] The writer fills the audit row; don't build it by hand. `ActionDesc`: Insert / Delete = first string column's value; Update = changed column names, comma-separated (no change, no row). `PrimaryKeyValues` = `pkid` as string. `UserName` = JWT user, else `system`. `RowAudit.pkid` is IDENTITY, never inserted.
 - [ ] Only the table's own columns are compared: an update that changes just n-n links writes no audit row.
@@ -33,6 +34,7 @@ Apply to every new feature.
 
 - Backend, in `src`: `dotnet test CMS.sln` (one test: `--filter "FullyQualifiedName~Name"`)
 - Frontend, in `src/CMS.NG`: `npx ng test --watch=false --browsers=ChromeHeadless`; `npx ng build`
+- Usage hook: `node --test "plugin/token-usage/test/*.test.mjs"`
 
 ## Agent skills
 

@@ -17,6 +17,7 @@ export const APP_PAGES: AppPage[] = [
   { route: '/course-groups', name: '課程群組 Course Group', adminOnly: false },
   { route: '/courses', name: '課程 Course', adminOnly: false },
   { route: '/featured-promo-items', name: '上稿作業 FeaturedPromoItem', adminOnly: false },
+  { route: '/token-usage', name: 'Token 用量 Token Usage', adminOnly: false },
 ];
 
 export function isAdminOnlyPage(route: string): boolean {

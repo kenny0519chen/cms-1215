@@ -26,6 +26,7 @@ describe('Profile', () => {
         provideHttpClientTesting(),
         provideNoopAnimations(),
         MessageService,
+        ConfirmationService,
       ],
     });
     const fixture = TestBed.createComponent(Profile);

@@ -6,11 +6,12 @@ import { showHttpError } from '@core/utils/http-error.util';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
+import { ApiKeys } from './api-keys/api-keys';
 
 /** The signed-in user's own page. UserName and the password can be changed; UserId and roles are display only. */
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, ButtonModule, InputText],
+  imports: [ReactiveFormsModule, ButtonModule, InputText, ApiKeys],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })

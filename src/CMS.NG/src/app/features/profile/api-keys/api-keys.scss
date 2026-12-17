@@ -1,0 +1,20 @@
+.hint {
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.create {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.create .field {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.new-key input {
+  font-family: monospace;
+}

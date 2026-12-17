@@ -1,0 +1,11 @@
+{
+  "name": "cms",
+  "owner": { "name": "kenny0519chen" },
+  "plugins": [
+    {
+      "name": "cms-token-usage",
+      "source": "./plugin/token-usage",
+      "description": "Reports Claude Code token usage per session to the CMS."
+    }
+  ]
+}

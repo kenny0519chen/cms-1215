@@ -22,6 +22,7 @@
     <Content Include="..\..\database\course.sql" Link="course.sql" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\database\menu.sql" Link="menu.sql" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\database\promotion.sql" Link="promotion.sql" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\database\usage.sql" Link="usage.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
