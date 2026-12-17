@@ -1,0 +1,97 @@
+<header class="page-header">
+  <h1>Token 用量 <span class="subtitle">Claude Code 用量與估計費用</span></h1>
+  <div class="actions">
+    <p-button label="搜尋條件" icon="pi pi-filter" severity="secondary" (onClick)="openFilters()" />
+  </div>
+</header>
+
+<p class="period">{{ filters().dateFrom ?? '最早' }} ～ {{ filters().dateTo ?? '最新' }}（台北時間）。費用為依 API 定價換算的估計值，非實際帳單。</p>
+
+<p-table
+  [value]="result()?.rows ?? []"
+  [loading]="loading()"
+  size="small"
+  [showGridlines]="true"
+  [stripedRows]="true"
+  [paginator]="true"
+  paginatorPosition="top"
+  [first]="page().first"
+  [rows]="page().rows"
+  [rowsPerPageOptions]="[10, 20, 50, 100]"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="{first}–{last} 筆，共 {totalRecords} 筆"
+  [sortField]="sort.sortField"
+  [sortOrder]="sort.sortOrder"
+  (onPage)="setPage($event)"
+  (onSort)="saveSort($event)"
+>
+  <ng-template #header>
+    <tr>
+      <th pSortableColumn="date">日期 <p-sortIcon field="date" /></th>
+      <th pSortableColumn="userName">使用者 <p-sortIcon field="userName" /></th>
+      <th pSortableColumn="project">專案 <p-sortIcon field="project" /></th>
+      <th pSortableColumn="model">模型 <p-sortIcon field="model" /></th>
+      <th pSortableColumn="tokensIn" class="number">Tokens in <p-sortIcon field="tokensIn" /></th>
+      <th pSortableColumn="tokensOut" class="number">Tokens out <p-sortIcon field="tokensOut" /></th>
+      <th pSortableColumn="cost" class="number">費用 (USD) <p-sortIcon field="cost" /></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-row>
+    <tr>
+      <td>{{ row.date }}</td>
+      <td>{{ row.userName }}</td>
+      <td>{{ row.project }}</td>
+      <td>{{ row.model }}</td>
+      <td class="number">{{ row.tokensIn | number }}</td>
+      <td class="number">{{ row.tokensOut | number }}</td>
+      <td class="number">{{ row.cost === null ? '未定價' : (row.cost | currency: 'USD' : 'US$' : '1.2-4') }}</td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="7" class="empty">{{ loading() ? '載入中…' : '沒有資料' }}</td>
+    </tr>
+  </ng-template>
+</p-table>
+
+@if (result(); as data) {
+  <section class="card totals">
+    <span>合計 Tokens in <b>{{ data.totals.tokensIn | number }}</b></span>
+    <span>Tokens out <b>{{ data.totals.tokensOut | number }}</b></span>
+    <span>費用 <b>{{ data.totals.cost | currency: 'USD' : 'US$' : '1.2-4' }}</b></span>
+    @if (data.totals.hasUnpriced) {
+      <span class="unpriced">另有未定價用量，未計入費用。</span>
+    }
+  </section>
+}
+
+<p-drawer header="搜尋條件" position="right" [visible]="drawerVisible()" (visibleChange)="drawerVisible.set($event)">
+  <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+    <div class="field">
+      <label for="dateFrom">起始日期</label>
+      <p-datepicker inputId="dateFrom" formControlName="dateFrom" dateFormat="yy-mm-dd" appendTo="body" [showClear]="true" />
+    </div>
+    <div class="field">
+      <label for="dateTo">結束日期</label>
+      <p-datepicker inputId="dateTo" formControlName="dateTo" dateFormat="yy-mm-dd" appendTo="body" [showClear]="true" />
+    </div>
+    @if (isAdmin()) {
+      <div class="field">
+        <label for="userId">使用者</label>
+        <p-select inputId="userId" formControlName="userId" [options]="userOptions()" optionLabel="label" optionValue="value" [virtualScroll]="userOptions().length >= 100" [virtualScrollItemSize]="43" appendTo="body" [filter]="true" [showClear]="true" placeholder="全部" />
+      </div>
+    }
+    <div class="field">
+      <label for="project">專案</label>
+      <p-select inputId="project" formControlName="project" [options]="projectOptions()" optionLabel="label" optionValue="value" [virtualScroll]="projectOptions().length >= 100" [virtualScrollItemSize]="43" appendTo="body" [filter]="true" [showClear]="true" placeholder="全部" />
+    </div>
+    <div class="field">
+      <label for="model">模型</label>
+      <p-select inputId="model" formControlName="model" [options]="modelOptions()" optionLabel="label" optionValue="value" appendTo="body" [filter]="true" [showClear]="true" placeholder="全部" />
+    </div>
+    <div class="drawer-actions">
+      <p-button type="button" label="清除" icon="pi pi-times" severity="secondary" (onClick)="clearFilters()" />
+      <p-button type="submit" label="搜尋" icon="pi pi-search" />
+    </div>
+  </form>
+</p-drawer>

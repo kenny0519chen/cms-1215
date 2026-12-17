@@ -6,7 +6,7 @@ import { provideRouter } from '@angular/router';
 import { signIn } from '@core/auth/auth.testing.spec';
 import { isStrongPassword } from '@core/utils/password-policy';
 import { environment } from '@env/environment';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { Profile } from './profile';
 
 describe('isStrongPassword', () => {
@@ -37,7 +37,7 @@ describe('Profile change password', () => {
     signIn(['Admin']);
     TestBed.configureTestingModule({
       imports: [Profile],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), MessageService],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), MessageService, ConfirmationService],
     });
     const fixture = TestBed.createComponent(Profile);
     fixture.autoDetectChanges();

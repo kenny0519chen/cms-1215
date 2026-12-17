@@ -25,19 +25,19 @@ public class MenuApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFixture
     {
         var menu = await GetMenu("Admin");
 
-        Assert.Equal(["系統管理", "課程管理", "首頁"], menu.Select(g => g.LabelZh));
-        Assert.Equal(["Admin", "Course", "Home"], menu.Select(g => g.LabelEn));
-        Assert.Equal(["pi pi-shield", "pi pi-book", "pi pi-home"], menu.Select(g => g.Icon));
+        Assert.Equal(["系統管理", "課程管理", "首頁", "報表"], menu.Select(g => g.LabelZh));
+        Assert.Equal(["Admin", "Course", "Home", "Report"], menu.Select(g => g.LabelEn));
+        Assert.Equal(["pi pi-shield", "pi pi-book", "pi pi-home", "pi pi-chart-bar"], menu.Select(g => g.Icon));
         Assert.Equal(
             ["/app-roles", "/app-users", "/publish-statuses", "/menus", "/menu-permissions",
              "/partners", "/course-groups", "/courses",
-             "/featured-promo-items"],
+             "/featured-promo-items", "/token-usage"],
             Routes(menu));
         var course = menu[1].Items[2];
         Assert.Equal(("課程", "Course", "pi pi-graduation-cap"), (course.LabelZh, course.LabelEn, course.Icon));
     }
 
-    private static readonly string[] PublicRoutes = ["/partners", "/course-groups", "/courses", "/featured-promo-items"];
+    private static readonly string[] PublicRoutes = ["/partners", "/course-groups", "/courses", "/featured-promo-items", "/token-usage"];
 
     // Grants have no API yet, so they are inserted directly. Safe to repeat.
     private async Task Grant(string roleId, string route)
@@ -57,7 +57,7 @@ public class MenuApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFixture
     {
         var menu = await GetMenu();
 
-        Assert.Equal(["課程管理", "首頁"], menu.Select(g => g.LabelZh));
+        Assert.Equal(["課程管理", "首頁", "報表"], menu.Select(g => g.LabelZh));
         Assert.Equal(PublicRoutes, Routes(menu));
     }
 
@@ -72,7 +72,7 @@ public class MenuApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFixture
 
         var menu = await GetMenu("Auditor", "Editor");
 
-        Assert.Equal(["系統管理", "課程管理", "首頁"], menu.Select(g => g.LabelZh));
+        Assert.Equal(["系統管理", "課程管理", "首頁", "報表"], menu.Select(g => g.LabelZh));
         Assert.Equal(["/app-users", "/publish-statuses", .. PublicRoutes], Routes(menu));
     }
 
@@ -88,7 +88,7 @@ public class MenuApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFixture
         try
         {
             Assert.Equal(
-                ["/featured-promo-items", "/courses", "/partners", "/course-groups"],
+                ["/featured-promo-items", "/courses", "/partners", "/course-groups", "/token-usage"],
                 Routes(await GetMenu()));
         }
         finally

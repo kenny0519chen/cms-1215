@@ -33,6 +33,13 @@ The frontend's API URL comes from `src/environments/`; there is no dev proxy.
 - The up/down buttons on `/menus` swap `SortOrder` with the neighbouring group, or item of the same group (`POST …/{id}/move-up`, `move-down`); the numbers may have gaps.
 - The menu only controls what is shown; API authorization and route guards do not read it.
 
+## Token usage
+
+- `database/usage.sql` creates `ApiKey`, `TokenUsageSession`, `TokenUsageDaily` and `ModelPrice`, seeds prices and, on a database whose menu tables were seeded before `/token-usage` was in `menu.sql`, adds that menu item (group 報表). Safe to run again; run it by hand after `auth.sql` and `menu.sql`.
+- Developers report through the Claude Code plugin in `plugin/token-usage` (see its README).
+- Cost is computed at query time from `ModelPrice` (latest `EffectiveDate` on or before the usage date, exact model ID). Maintain prices by SQL. Haiku 5.5 has a higher price above a 100K-token prompt that the table cannot express.
+- An Admin can revoke anyone's key with `DELETE /api/api-keys/{pkid}`; there is no screen for it yet.
+
 ## Backend test database
 
 Tests run the real API against a throwaway `CMS_Test_*` database built from `database/auth.sql` (or the scripts an `ApiFixture` subclass names), dropped afterwards. They need SQL Server: `.\SQLEXPRESS`, or the server in `CMS_TEST_SERVER`.
@@ -56,6 +63,7 @@ The fixture also seeds `SysConfig` `appConfig` with a signing key, so a test tha
 - Frontend: profile is kept in session storage (`cms.profile`); `core/auth` holds the service, interceptor and route guard. `adminGuard` sends other users away from `/app-roles`, `/app-users`, `/publish-statuses`, `/menus` and `/menu-permissions`. The default route is `/courses`.
 - Roles: `AppRolesController`, `AppUsersController`, `PublishStatusesController`, `MenuGroupsController`, `MenuItemsController` and `MenuPermissionsController` require the `Admin` role (403 otherwise); other controllers, including `LookupsController`, only require a signed-in user. `POST /api/auth/reset-password` (reset an AppUser to the SysConfig `defaultPassword`) is also Admin-only; it takes just the UserId and returns 204 with no body.
 - Backend tests: `ApiFixture.CreateAuthenticatedClient()` sends a valid token with the `Admin` role (`ApiFixture.CreateToken(roles)` for other roles); use `fixture.CreateClient()` to test anonymous access.
+- `POST /api/token-usage/report` is the exception to Bearer tokens: it accepts only a personal API key in `X-Api-Key` (see "Token usage"), and no other endpoint accepts a key.
 
 ## Not implemented
 

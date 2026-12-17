@@ -63,6 +63,10 @@ export const routes: Routes = [
         loadChildren: () =>
           import('@features/featured-promo-items/featured-promo-items.routes').then((m) => m.featuredPromoItemsRoutes),
       },
+      {
+        path: 'token-usage',
+        loadChildren: () => import('@features/token-usage/token-usage.routes').then((m) => m.tokenUsageRoutes),
+      },
       { path: '**', redirectTo: '' },
     ],
   },

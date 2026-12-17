@@ -301,6 +301,7 @@ describe('Menu editor', () => {
         '課程群組 Course Group /course-groups',
         '課程 Course /courses',
         '上稿作業 FeaturedPromoItem /featured-promo-items',
+        'Token 用量 Token Usage /token-usage',
       ]);
     });
 

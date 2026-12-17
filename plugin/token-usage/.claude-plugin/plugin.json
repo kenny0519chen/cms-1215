@@ -1,0 +1,5 @@
+{
+  "name": "cms-token-usage",
+  "version": "1.0.0",
+  "description": "Reports Claude Code token usage per session to the CMS."
+}
