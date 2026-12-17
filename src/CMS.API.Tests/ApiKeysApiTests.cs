@@ -40,6 +40,21 @@ public class ApiKeysApiTests(TokenUsageApiFixture fixture) : IClassFixture<Token
         Assert.Equal(JsonValueKind.Null, listed.GetProperty("revokedTime").ValueKind);
     }
 
+    [Fact]
+    public async Task AUser_CanHoldSeveralKeys_AndRevokingOneLeavesTheOthers()
+    {
+        var client = await UserAsync();
+        var laptop = (await CreateKeyAsync(client, "laptop")).GetProperty("pkid").GetInt32();
+        await CreateKeyAsync(client, "desktop");
+
+        await client.DeleteAsync($"{Url}/{laptop}");
+
+        Assert.Equal(
+            [("desktop", false), ("laptop", true)],
+            (await ListAsync(client)).Select(k =>
+                (k.GetProperty("name").GetString()!, k.GetProperty("revokedTime").ValueKind != JsonValueKind.Null)));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

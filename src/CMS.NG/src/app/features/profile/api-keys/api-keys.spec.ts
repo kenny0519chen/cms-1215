@@ -33,6 +33,18 @@ describe('ApiKeys', () => {
     expect(setup().element.querySelector('tbody')!.textContent).toContain('筆電');
   });
 
+  it('shows when each key was created and last used', () => {
+    const { fixture, component, element } = setup();
+
+    component.keys.set([key, { ...key, pkid: 8, lastUsedTime: '2026-03-05T17:30:00' }]);
+    fixture.detectChanges();
+
+    const rows = element.querySelectorAll('tbody tr');
+    expect(rows[0].textContent).toContain('2026-03-01 09:00');
+    expect(rows[0].textContent).toContain('尚未使用');
+    expect(rows[1].textContent).toContain('2026-03-05 17:30');
+  });
+
   it('shows the new key once, after creating it with a trimmed name', () => {
     const { fixture, http, component, element } = setup();
 
