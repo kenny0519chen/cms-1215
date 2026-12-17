@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { signIn } from '@core/auth/auth.testing.spec';
+import { signIn } from '@core/auth/auth.testing';
 import { environment } from '@env/environment';
 import { MessageService } from 'primeng/api';
 import { Select } from 'primeng/select';

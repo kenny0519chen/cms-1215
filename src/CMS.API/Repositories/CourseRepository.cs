@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using CMS.API.Data;
 using CMS.API.Models;
 using Dapper;
@@ -43,6 +44,7 @@ public class CourseRepository(IDbConnectionFactory connectionFactory, RowAuditWr
     public Task<IEnumerable<CourseListItem>> GetAllAsync(CancellationToken ct = default) =>
         QueryAsync(new CourseQuery(), ct);
 
+    [SuppressMessage("Security", "S2077", Justification = "Only code constants are put into the SQL text; values are passed as parameters.")]
     public async Task<IEnumerable<CourseListItem>> QueryAsync(CourseQuery query, CancellationToken ct = default)
     {
         var conditions = new List<string>();

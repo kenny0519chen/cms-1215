@@ -124,7 +124,7 @@ public class PublishStatusesApiTests(PublishStatusApiFixture fixture)
     [Fact]
     public async Task Create_returns_409_for_duplicate_pkid()
     {
-        var response = await _client.PostAsJsonAsync(Url, new { pkid = 1, description = "Again" });
+        var response = await _client.PostAsJsonAsync(Url, new { pkid = 1, description = "Again", isDraft = false, isPublished = false, isDiscontinued = false });
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Contains("已存在", (await response.Content.ReadFromJsonAsync<ProblemBody>())!.Detail);
@@ -177,7 +177,17 @@ public class PublishStatusesApiTests(PublishStatusApiFixture fixture)
     [Fact]
     public async Task Update_returns_404_for_unknown_pkid() =>
         Assert.Equal(HttpStatusCode.NotFound,
-            (await _client.PutAsJsonAsync(Url, new { pkid = 99, description = "X" })).StatusCode);
+            (await _client.PutAsJsonAsync(Url, new { pkid = 99, description = "X", isDraft = false, isPublished = false, isDiscontinued = false })).StatusCode);
+
+    [Fact]
+    public async Task Create_and_update_return_400_when_a_flag_is_omitted()
+    {
+        var body = new { pkid = 1, description = "X", isDraft = true, isPublished = false };
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync(Url, body)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PutAsJsonAsync(Url, body)).StatusCode);
+        Assert.Equal("草稿 Draft", (await GetStatus(1)).Description);
+    }
 
     // ---- Delete ----
 

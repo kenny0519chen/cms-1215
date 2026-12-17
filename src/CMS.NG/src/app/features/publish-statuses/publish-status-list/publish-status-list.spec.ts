@@ -4,7 +4,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
-import { DRAFT, PUBLISHED } from '../publish-status.fixtures.spec';
+import { DRAFT, PUBLISHED } from '../publish-status.fixtures';
 import { PublishStatusService } from '../publish-status.service';
 import { PublishStatusList } from './publish-status-list';
 

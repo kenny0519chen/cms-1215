@@ -3,8 +3,11 @@ using Dapper;
 
 namespace CMS.API.Tests;
 
-public class UsageScriptTests(TokenUsageApiFixture fixture) : IClassFixture<TokenUsageApiFixture>
+public partial class UsageScriptTests(TokenUsageApiFixture fixture) : IClassFixture<TokenUsageApiFixture>
 {
+    [GeneratedRegex(@"^\s*GO\s*$", RegexOptions.Multiline)]
+    private static partial Regex BatchSeparator();
+
     [Fact]
     public async Task Script_CanRunAgain_WithoutDuplicatingPricesOrTheMenuItem()
     {
@@ -14,7 +17,7 @@ public class UsageScriptTests(TokenUsageApiFixture fixture) : IClassFixture<Toke
         var before = await connection.QuerySingleAsync<(int Prices, int Items)>(counts);
 
         var script = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "usage.sql"));
-        foreach (var batch in Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline))
+        foreach (var batch in BatchSeparator().Split(script))
             if (!string.IsNullOrWhiteSpace(batch) && !batch.Contains("USE [CMS]"))
                 await connection.ExecuteAsync(batch);
 

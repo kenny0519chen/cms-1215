@@ -4,10 +4,10 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { LookupService, PromotionLookup } from '@core/services/lookup.service';
 import { MessageService } from 'primeng/api';
 import { of, Subject, throwError } from 'rxjs';
-import { GOOGLE, MONDAY_1, N8N } from '../featured-promo-item.fixtures.spec';
+import { GOOGLE, MONDAY_1, N8N } from '../featured-promo-item.fixtures';
 import { FeaturedPromoItemContent } from '../featured-promo-item.model';
 import { FeaturedPromoItemForm } from './featured-promo-item-form';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('FeaturedPromoItemForm', () => {
   let lookups: jasmine.SpyObj<LookupService>;

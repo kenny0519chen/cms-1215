@@ -81,7 +81,7 @@ export class MenuGroupForm implements OnInit {
       next: () => {
         this.messages.add({ severity: 'success', summary: '已儲存', detail: request.labelZh });
         this.menu.load();
-        this.router.navigate(['/menus']);
+        void this.router.navigate(['/menus']);
       },
       error: (error) => {
         this.saving.set(false);

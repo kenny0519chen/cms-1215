@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using CMS.API.Data;
 using CMS.API.Models;
 using Dapper;
@@ -65,6 +66,7 @@ public class TokenUsageRepository(IDbConnectionFactory connectionFactory) : ITok
         return true;
     }
 
+    [SuppressMessage("Security", "S2077", Justification = "Only code constants are put into the SQL text; values are passed as parameters.")]
     public async Task<TokenUsageResult> QueryAsync(
         TokenUsageQuery query, string? onlyUserId, CancellationToken ct = default)
     {

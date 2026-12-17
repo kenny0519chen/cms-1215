@@ -4,7 +4,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
-import { CISCO, MICROSOFT } from '../partner.fixtures.spec';
+import { CISCO, MICROSOFT } from '../partner.fixtures';
 import { PartnerService } from '../partner.service';
 import { PartnerList } from './partner-list';
 

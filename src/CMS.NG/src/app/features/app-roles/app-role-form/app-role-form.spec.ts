@@ -5,10 +5,10 @@ import { provideRouter, Router } from '@angular/router';
 import { LookupService } from '@core/services/lookup.service';
 import { MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
-import { ADMIN } from '../app-role.fixtures.spec';
+import { ADMIN } from '../app-role.fixtures';
 import { AppRoleService } from '../app-role.service';
 import { AppRoleForm } from './app-role-form';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('AppRoleForm', () => {
   let service: jasmine.SpyObj<AppRoleService>;

@@ -7,10 +7,10 @@ import { AuthService } from '@core/auth/auth.service';
 import { LookupService } from '@core/services/lookup.service';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
-import { HELEN } from '../app-user.fixtures.spec';
+import { HELEN } from '../app-user.fixtures';
 import { AppUserService } from '../app-user.service';
 import { AppUserForm } from './app-user-form';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('AppUserForm', () => {
   let service: jasmine.SpyObj<AppUserService>;

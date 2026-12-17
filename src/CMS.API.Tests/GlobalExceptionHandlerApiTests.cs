@@ -18,7 +18,7 @@ public class GlobalExceptionHandlerApiTests(ApiFixture fixture) : IClassFixture<
 
     private sealed class ThrowingAppRoleRepository : IAppRoleRepository
     {
-        private static Exception Boom() => new InvalidOperationException(Secret);
+        private static InvalidOperationException Boom() => new InvalidOperationException(Secret);
         public Task<IEnumerable<AppRole>> GetAllAsync(CancellationToken ct = default) => throw Boom();
         public Task<IEnumerable<AppRole>> QueryAsync(AppRoleQuery query, CancellationToken ct = default) => throw Boom();
         public Task<AppRole?> GetByIdAsync(string roleId, CancellationToken ct = default) => throw Boom();

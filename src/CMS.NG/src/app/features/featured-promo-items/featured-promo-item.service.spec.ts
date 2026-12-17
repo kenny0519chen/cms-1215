@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { LookupService } from '@core/services/lookup.service';
 import { environment } from '@env/environment';
-import { CENTERS, MONDAY_1, N8N } from './featured-promo-item.fixtures.spec';
+import { CENTERS, MONDAY_1, N8N } from './featured-promo-item.fixtures';
 import { FeaturedPromoItemRequest } from './featured-promo-item.model';
 import { FeaturedPromoItemService } from './featured-promo-item.service';
 

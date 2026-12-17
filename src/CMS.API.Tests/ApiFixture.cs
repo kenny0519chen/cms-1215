@@ -12,9 +12,15 @@ namespace CMS.API.Tests;
 /// Hosts the API in memory against a throwaway database built from a script in database\.
 /// The real CMS database is never touched. Set CMS_TEST_SERVER to use a server other than .\SQLEXPRESS.
 /// </summary>
-public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
+public partial class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly string _database = $"CMS_Test_{Guid.NewGuid():N}";
+
+    [GeneratedRegex(@"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase)]
+    private static partial Regex BatchSeparator();
+
+    [GeneratedRegex(@"^\s*USE\s", RegexOptions.Multiline | RegexOptions.IgnoreCase)]
+    private static partial Regex UseStatement();
 
     /// <summary>
     /// Schema scripts to load, in order. Override it to test tables outside auth.sql, listing first any script
@@ -47,10 +53,10 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         var script = "";
         foreach (var name in Scripts)
             script += await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, name)) + "\nGO\n";
-        var batches = Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase)
+        var batches = BatchSeparator().Split(script)
             // Dropping "USE [CMS]" keeps the script inside the throwaway database.
             .Where(batch => !string.IsNullOrWhiteSpace(batch)
-                && !Regex.IsMatch(batch, @"^\s*USE\s", RegexOptions.Multiline | RegexOptions.IgnoreCase)
+                && !UseStatement().IsMatch(batch)
                 && !SkipBatch(batch));
 
         await using var connection = CreateConnection();

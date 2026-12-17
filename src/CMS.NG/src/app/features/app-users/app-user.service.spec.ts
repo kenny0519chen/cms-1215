@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '@env/environment';
-import { HELEN, MILES } from './app-user.fixtures.spec';
+import { HELEN, MILES } from './app-user.fixtures';
 import { AppUserRequest } from './app-user.model';
 import { AppUserService } from './app-user.service';
 

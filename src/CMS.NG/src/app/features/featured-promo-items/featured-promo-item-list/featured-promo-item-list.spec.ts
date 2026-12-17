@@ -5,11 +5,11 @@ import { LookupService } from '@core/services/lookup.service';
 import { addDays, startOfWeek, toDateString } from '@core/utils/date.util';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import { of, Subject, throwError } from 'rxjs';
-import { CENTERS, GOOGLE, MONDAY_1, N8N, SUNDAY_3 } from '../featured-promo-item.fixtures.spec';
+import { CENTERS, GOOGLE, MONDAY_1, N8N, SUNDAY_3 } from '../featured-promo-item.fixtures';
 import { FeaturedPromoItem } from '../featured-promo-item.model';
 import { FeaturedPromoItemService } from '../featured-promo-item.service';
 import { FeaturedPromoItemList } from './featured-promo-item-list';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('FeaturedPromoItemList', () => {
   const FILTERS_KEY = 'featured-promo-item-list-filters';

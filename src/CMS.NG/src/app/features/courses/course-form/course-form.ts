@@ -169,7 +169,7 @@ export class CourseForm implements OnInit {
     save$.subscribe({
       next: () => {
         this.messages.add({ severity: 'success', summary: '已儲存', detail: request.title });
-        this.router.navigate(['/courses']);
+        void this.router.navigate(['/courses']);
       },
       error: (error) => {
         this.saving.set(false);

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
 
 namespace CMS.API.Models;
@@ -11,7 +12,10 @@ public class PublishStatusRequest
     [Required, StringLength(50)]
     public string Description { get; set; } = "";
 
+    [JsonRequired]
     public bool IsDraft { get; set; }
+    [JsonRequired]
     public bool IsPublished { get; set; }
+    [JsonRequired]
     public bool IsDiscontinued { get; set; }
 }

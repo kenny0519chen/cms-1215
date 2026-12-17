@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.ComponentModel.DataAnnotations;
 
 namespace CMS.API.Models;
@@ -5,6 +6,7 @@ namespace CMS.API.Models;
 public class FeaturedPromoItemRequest
 {
     /// <summary>Identifies the item on update; ignored on create.</summary>
+    [SuppressMessage("Usage", "S6964", Justification = "Ignored on create. A missing value is 0 on update, which matches no row.")]
     public int Pkid { get; set; }
 
     // Value types are nullable so that omitting one is rejected instead of meaning 0.

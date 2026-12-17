@@ -84,7 +84,7 @@ export class PublishStatusForm implements OnInit {
     save$.subscribe({
       next: () => {
         this.messages.add({ severity: 'success', summary: '已儲存', detail: request.description });
-        this.router.navigate(['/publish-statuses']);
+        void this.router.navigate(['/publish-statuses']);
       },
       error: (error) => {
         this.saving.set(false);

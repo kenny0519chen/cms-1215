@@ -129,7 +129,7 @@ export class AppUserForm implements OnInit {
     save$.subscribe({
       next: () => {
         this.messages.add({ severity: 'success', summary: '已儲存', detail: request.userName });
-        this.router.navigate(['/app-users']);
+        void this.router.navigate(['/app-users']);
       },
       error: (error) => {
         this.saving.set(false);

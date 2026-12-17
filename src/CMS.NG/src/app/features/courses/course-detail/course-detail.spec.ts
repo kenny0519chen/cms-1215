@@ -4,10 +4,10 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import QRCode from 'qrcode';
 import { of, throwError } from 'rxjs';
-import { AZURE, CCNA } from '../course.fixtures.spec';
+import { AZURE, CCNA } from '../course.fixtures';
 import { CourseService } from '../course.service';
 import { CourseDetail } from './course-detail';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('CourseDetail', () => {
   let service: jasmine.SpyObj<CourseService>;

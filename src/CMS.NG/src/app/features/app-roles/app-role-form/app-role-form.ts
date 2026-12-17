@@ -96,7 +96,7 @@ export class AppRoleForm implements OnInit {
     save$.subscribe({
       next: () => {
         this.messages.add({ severity: 'success', summary: '已儲存', detail: request.roleName });
-        this.router.navigate(['/app-roles']);
+        void this.router.navigate(['/app-roles']);
       },
       error: (error) => {
         this.saving.set(false);

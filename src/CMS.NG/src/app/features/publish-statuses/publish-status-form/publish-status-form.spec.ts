@@ -4,11 +4,11 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { of, Subject, throwError } from 'rxjs';
-import { DRAFT } from '../publish-status.fixtures.spec';
+import { DRAFT } from '../publish-status.fixtures';
 import { PublishStatus } from '../publish-status.model';
 import { PublishStatusService } from '../publish-status.service';
 import { PublishStatusForm } from './publish-status-form';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('PublishStatusForm', () => {
   let service: jasmine.SpyObj<PublishStatusService>;

@@ -5,11 +5,11 @@ import { provideRouter, Router } from '@angular/router';
 import { LookupService } from '@core/services/lookup.service';
 import { MessageService } from 'primeng/api';
 import { of, Subject, throwError } from 'rxjs';
-import { AZURE, CCNA, GROUP_LOOKUP, PARTNER_LOOKUP, STATUS_LOOKUP } from '../course.fixtures.spec';
+import { AZURE, CCNA, GROUP_LOOKUP, PARTNER_LOOKUP, STATUS_LOOKUP } from '../course.fixtures';
 import { Course, CourseRequest } from '../course.model';
 import { CourseService } from '../course.service';
 import { CourseForm } from './course-form';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('CourseForm', () => {
   let service: jasmine.SpyObj<CourseService>;

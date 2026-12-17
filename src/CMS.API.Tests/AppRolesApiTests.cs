@@ -8,6 +8,10 @@ namespace CMS.API.Tests;
 // Deleting a role also clears its menu grants, so the menu tables are needed.
 public class AppRolesApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFixture>, IAsyncLifetime
 {
+    private static readonly string[] RepeatedUserIds = ["helen", "miles", "HELEN"];
+    private static readonly string[] UnknownUserIds = ["ghost"];
+    private static readonly string[] MilesUserIds = ["miles"];
+
     private const string Url = "/api/app-roles";
     private readonly HttpClient _client = fixture.CreateAuthenticatedClient();
 
@@ -110,7 +114,7 @@ public class AppRolesApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFix
             roleName = "Editor",
             permissionLevel = 50,
             description = "內容編輯",
-            userIds = new[] { "helen", "miles", "HELEN" },
+            userIds = RepeatedUserIds,
         });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -163,7 +167,7 @@ public class AppRolesApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFix
     public async Task Create_with_unknown_user_returns_400_and_rolls_back()
     {
         var response = await _client.PostAsJsonAsync(Url,
-            new { roleId = "Temp", roleName = "Temp", userIds = new[] { "ghost" } });
+            new { roleId = "Temp", roleName = "Temp", userIds = UnknownUserIds });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{Url}/Temp")).StatusCode);
@@ -183,7 +187,7 @@ public class AppRolesApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFix
             roleName = "Boss",
             permissionLevel = 2,
             description = (string?)null,
-            userIds = new[] { "miles" },
+            userIds = MilesUserIds,
         });
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -216,7 +220,7 @@ public class AppRolesApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiFix
     {
         var admin = await GetRole("Admin");
         var response = await _client.PutAsJsonAsync(Url,
-            new { pkid = admin.Pkid, roleId = "Admin", roleName = "X", userIds = new[] { "ghost" } });
+            new { pkid = admin.Pkid, roleId = "Admin", roleName = "X", userIds = UnknownUserIds });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var unchanged = await GetRole("Admin");

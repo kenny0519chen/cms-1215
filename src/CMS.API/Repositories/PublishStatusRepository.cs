@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using CMS.API.Data;
 using CMS.API.Models;
 using Dapper;
@@ -14,6 +15,7 @@ public class PublishStatusRepository(IDbConnectionFactory connectionFactory, Row
     public Task<IEnumerable<PublishStatus>> GetAllAsync(CancellationToken ct = default) =>
         QueryAsync(new PublishStatusQuery(), ct);
 
+    [SuppressMessage("Security", "S2077", Justification = "Only code constants are put into the SQL text; values are passed as parameters.")]
     public async Task<IEnumerable<PublishStatus>> QueryAsync(PublishStatusQuery query, CancellationToken ct = default)
     {
         var conditions = new List<string>();
@@ -67,7 +69,7 @@ public class PublishStatusRepository(IDbConnectionFactory connectionFactory, Row
             VALUES (@Pkid, @Description, @IsDraft, @IsPublished, @IsDiscontinued)
             """, request, transaction, cancellationToken: ct));
 
-        var row = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid, ct: ct);
+        var row = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid!, ct: ct);
         await audit.LogInsert(Table, row!, connection, transaction, ct);
         await transaction.CommitAsync(ct);
     }
@@ -77,7 +79,7 @@ public class PublishStatusRepository(IDbConnectionFactory connectionFactory, Row
         await using var connection = await connectionFactory.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
 
-        var before = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid, lockRow: true, ct: ct);
+        var before = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid!, lockRow: true, ct: ct);
         if (before is null) return false;
 
         await connection.ExecuteAsync(new CommandDefinition("""
@@ -87,7 +89,7 @@ public class PublishStatusRepository(IDbConnectionFactory connectionFactory, Row
             WHERE pkid = @Pkid
             """, request, transaction, cancellationToken: ct));
 
-        var after = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid, ct: ct);
+        var after = await RowAuditWriter.LoadRowAsync(connection, transaction, Table, request.Pkid!, ct: ct);
         await audit.LogUpdate(Table, before, after!, connection, transaction, ct);
         await transaction.CommitAsync(ct);
         return true;

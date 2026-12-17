@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Data.Common;
 using System.Globalization;
 using System.Reflection;
@@ -60,6 +61,7 @@ public class RowAuditWriter(IDbConnectionFactory connectionFactory, IHttpContext
     /// Pass <paramref name="lockRow"/> before an update or delete so the "before" cannot change underneath it.
     /// <paramref name="keyColumn"/> is the column that <paramref name="pkid"/> is matched against; it may carry a COLLATE.
     /// </summary>
+    [SuppressMessage("Security", "S2077", Justification = "Only code constants are put into the SQL text; values are passed as parameters.")]
     public static async Task<AuditRow?> LoadRowAsync(
         DbConnection connection, DbTransaction? transaction, string tableName, object pkid,
         string columns = "*", bool lockRow = false, string keyColumn = "pkid", CancellationToken ct = default)
@@ -107,7 +109,7 @@ public class RowAuditWriter(IDbConnectionFactory connectionFactory, IHttpContext
         await WriteAsync(entry, connection, null, ct);
     }
 
-    private static Task WriteAsync(
+    private static Task<int> WriteAsync(
         RowAuditEntry entry, DbConnection connection, DbTransaction? transaction, CancellationToken ct) =>
         connection.ExecuteAsync(new CommandDefinition("""
             INSERT INTO RowAudit (TableName, UserName, PrimaryKeyValues, ActionType, ActionDesc, [DateTime])

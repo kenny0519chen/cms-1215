@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { authInterceptor } from '@core/auth/auth.interceptor';
-import { signIn } from '@core/auth/auth.testing.spec';
+import { signIn } from '@core/auth/auth.testing';
 import { MenuGroup, MenuItem } from '@core/menu/menu.model';
 import { environment } from '@env/environment';
 import { ConfirmationService, MessageService } from 'primeng/api';

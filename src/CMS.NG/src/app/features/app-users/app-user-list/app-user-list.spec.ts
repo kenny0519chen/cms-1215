@@ -5,7 +5,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
-import { HELEN, MILES } from '../app-user.fixtures.spec';
+import { HELEN, MILES } from '../app-user.fixtures';
 import { AppUserService } from '../app-user.service';
 import { AppUserList } from './app-user-list';
 

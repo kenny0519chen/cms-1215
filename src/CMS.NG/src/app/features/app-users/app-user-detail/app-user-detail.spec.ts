@@ -4,10 +4,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { HELEN, MILES } from '../app-user.fixtures.spec';
+import { HELEN, MILES } from '../app-user.fixtures';
 import { AppUserService } from '../app-user.service';
 import { AppUserDetail } from './app-user-detail';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('AppUserDetail', () => {
   let service: jasmine.SpyObj<AppUserService>;

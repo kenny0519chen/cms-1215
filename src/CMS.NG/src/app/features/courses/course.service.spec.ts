@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '@env/environment';
-import { AZURE, AZURE_LIST_ITEM, CCNA_LIST_ITEM } from './course.fixtures.spec';
+import { AZURE, AZURE_LIST_ITEM, CCNA_LIST_ITEM } from './course.fixtures';
 import { CourseRequest } from './course.model';
 import { CourseService } from './course.service';
 

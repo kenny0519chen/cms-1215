@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { DRAFT } from '../publish-status.fixtures.spec';
+import { DRAFT } from '../publish-status.fixtures';
 import { PublishStatusService } from '../publish-status.service';
 import { PublishStatusDetail } from './publish-status-detail';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('PublishStatusDetail', () => {
   let service: jasmine.SpyObj<PublishStatusService>;

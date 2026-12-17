@@ -56,7 +56,7 @@ app.UseAuthorization();
 // Every controller requires a signed-in user; AuthController opts out with [AllowAnonymous].
 app.MapControllers().RequireAuthorization();
 
-app.Run();
+await app.RunAsync();
 
 // Exposes the entry point to WebApplicationFactory in CMS.API.Tests.
 public partial class Program;

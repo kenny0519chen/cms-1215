@@ -101,7 +101,7 @@ export class PartnerForm implements OnInit {
     save$.subscribe({
       next: () => {
         this.messages.add({ severity: 'success', summary: '已儲存', detail: request.name });
-        this.router.navigate(['/partners']);
+        void this.router.navigate(['/partners']);
       },
       error: (error) => {
         this.saving.set(false);

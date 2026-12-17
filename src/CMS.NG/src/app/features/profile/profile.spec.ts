@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { AuthService, PROFILE_KEY } from '@core/auth/auth.service';
-import { signIn } from '@core/auth/auth.testing.spec';
+import { signIn } from '@core/auth/auth.testing';
 import { environment } from '@env/environment';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { App } from '../../app';

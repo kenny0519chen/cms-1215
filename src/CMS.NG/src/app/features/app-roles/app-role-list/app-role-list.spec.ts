@@ -4,7 +4,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
-import { ADMIN, USER } from '../app-role.fixtures.spec';
+import { ADMIN, USER } from '../app-role.fixtures';
 import { AppRoleService } from '../app-role.service';
 import { AppRoleList } from './app-role-list';
 

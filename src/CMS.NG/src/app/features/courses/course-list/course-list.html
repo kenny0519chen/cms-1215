@@ -55,28 +55,28 @@
       <td>{{ course.pkid }}</td>
       <td class="editable num" [class.editing]="isEditing(course, 'displayOrder')" (dblclick)="startEdit(course, 'displayOrder', $event)">
         @if (isEditing(course, 'displayOrder')) {
-          <ng-container *ngTemplateOutlet="numberEditor; context: { $implicit: course, step: 1 }" />
+          <ng-container *ngTemplateOutlet="numberEditor; context: { $implicit: course, label: '顯示順序', step: 1 }" />
         } @else {
           {{ course.displayOrder }}
         }
       </td>
       <td class="editable" [class.editing]="isEditing(course, 'courseId')" (dblclick)="startEdit(course, 'courseId', $event)">
         @if (isEditing(course, 'courseId')) {
-          <ng-container *ngTemplateOutlet="textEditor; context: { $implicit: course }" />
+          <ng-container *ngTemplateOutlet="textEditor; context: { $implicit: course, label: '簡介代碼' }" />
         } @else {
           {{ course.courseId }}
         }
       </td>
       <td class="editable" [class.editing]="isEditing(course, 'prodCourseId')" (dblclick)="startEdit(course, 'prodCourseId', $event)">
         @if (isEditing(course, 'prodCourseId')) {
-          <ng-container *ngTemplateOutlet="textEditor; context: { $implicit: course }" />
+          <ng-container *ngTemplateOutlet="textEditor; context: { $implicit: course, label: '科目代碼' }" />
         } @else {
           {{ course.prodCourseId }}
         }
       </td>
       <td class="editable" [class.editing]="isEditing(course, 'title')" (dblclick)="startEdit(course, 'title', $event)">
         @if (isEditing(course, 'title')) {
-          <ng-container *ngTemplateOutlet="textEditor; context: { $implicit: course }" />
+          <ng-container *ngTemplateOutlet="textEditor; context: { $implicit: course, label: '課程名稱' }" />
         } @else {
           {{ course.title }}
         }
@@ -120,21 +120,21 @@
       </td>
       <td class="editable num" [class.editing]="isEditing(course, 'hour')" (dblclick)="startEdit(course, 'hour', $event)">
         @if (isEditing(course, 'hour')) {
-          <ng-container *ngTemplateOutlet="numberEditor; context: { $implicit: course, step: 1 }" />
+          <ng-container *ngTemplateOutlet="numberEditor; context: { $implicit: course, label: '時數', step: 1 }" />
         } @else {
           {{ course.hour }}
         }
       </td>
       <td class="editable num" [class.editing]="isEditing(course, 'listPrice')" (dblclick)="startEdit(course, 'listPrice', $event)">
         @if (isEditing(course, 'listPrice')) {
-          <ng-container *ngTemplateOutlet="numberEditor; context: { $implicit: course, step: 1 }" />
+          <ng-container *ngTemplateOutlet="numberEditor; context: { $implicit: course, label: '定價', step: 1 }" />
         } @else {
           {{ course.listPrice | number: '1.0-0' }}
         }
       </td>
       <td class="editable num" [class.editing]="isEditing(course, 'learningCredit')" (dblclick)="startEdit(course, 'learningCredit', $event)">
         @if (isEditing(course, 'learningCredit')) {
-          <ng-container *ngTemplateOutlet="numberEditor; context: { $implicit: course, step: 0.1 }" />
+          <ng-container *ngTemplateOutlet="numberEditor; context: { $implicit: course, label: '點數', step: 0.1 }" />
         } @else {
           {{ course.learningCredit | number: '1.0-1' }}
         }
@@ -180,9 +180,10 @@
   }
 </ng-template>
 
-<ng-template #textEditor let-course>
+<ng-template #textEditor let-course let-label="label">
   <input
     pInputText
+    [attr.aria-label]="label"
     class="cell-input"
     [ngModel]="draft()"
     (ngModelChange)="draft.set($event)"
@@ -193,9 +194,10 @@
   <ng-container *ngTemplateOutlet="cellError" />
 </ng-template>
 
-<ng-template #numberEditor let-course let-step="step">
+<ng-template #numberEditor let-course let-step="step" let-label="label">
   <input
     pInputText
+    [attr.aria-label]="label"
     type="number"
     class="cell-input"
     [step]="step"

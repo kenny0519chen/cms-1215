@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { ADMIN } from '../app-role.fixtures.spec';
+import { ADMIN } from '../app-role.fixtures';
 import { AppRoleService } from '../app-role.service';
 import { AppRoleDetail } from './app-role-detail';
-import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing.spec';
+import { provideNoRowAudit } from '@core/components/row-audit-badge/row-audit.testing';
 
 describe('AppRoleDetail', () => {
   let service: jasmine.SpyObj<AppRoleService>;

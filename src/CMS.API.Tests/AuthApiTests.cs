@@ -10,6 +10,8 @@ namespace CMS.API.Tests;
 
 public class AuthApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, IAsyncLifetime
 {
+    private static readonly string[] SelfGrantedRoles = ["Editor"];
+
     private const string Url = "/api/auth/login";
     private const string Key = "unit-test-signing-key-0123456789abcdef";
 
@@ -195,7 +197,7 @@ public class AuthApiTests(ApiFixture fixture) : IClassFixture<ApiFixture>, IAsyn
     public async Task UpdateProfile_IgnoresUserIdAndRolesInTheBody()
     {
         var response = await (await SignedInClient()).PutAsJsonAsync(ProfileUrl,
-            new { userId = "retired", userName = "Hijack", roleIds = new[] { "Editor" }, roles = new[] { "Editor" }, isActive = false });
+            new { userId = "retired", userName = "Hijack", roleIds = SelfGrantedRoles, roles = SelfGrantedRoles, isActive = false });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("helen", (await response.Content.ReadFromJsonAsync<ProfileResponse>())!.UserId);

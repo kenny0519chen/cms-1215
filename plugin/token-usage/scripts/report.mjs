@@ -149,7 +149,7 @@ function totals(usages) {
 }
 
 function git(cwd, ...args) {
-  return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }).trim();
+  return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }).trim(); // NOSONAR: git is wherever the developer installed it
 }
 
 /** "owner/repo" of the git remote of an existing directory, or of the repository of a removed worktree, else null. */
@@ -190,7 +190,9 @@ function project(cwd, owners, state) {
 }
 
 function endpoint(base) {
-  const url = new URL(`${base.replace(/\/+$/, '')}/api/token-usage/report`);
+  let root = base;
+  while (root.endsWith('/')) root = root.slice(0, -1);
+  const url = new URL(`${root}/api/token-usage/report`);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
   if (url.protocol !== 'https:' && !(local && url.protocol === 'http:'))
     throw new Error('the API URL must use HTTPS unless it is localhost');
