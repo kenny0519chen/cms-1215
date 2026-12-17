@@ -36,6 +36,7 @@ public class ApiKeysApiTests(TokenUsageApiFixture fixture) : IClassFixture<Token
         Assert.True(key.Length >= 40);
         var listed = Assert.Single(await ListAsync(client));
         Assert.Equal("laptop", listed.GetProperty("name").GetString());
+        Assert.InRange(listed.GetProperty("createdTime").GetDateTime(), DateTime.Now.AddMinutes(-5), DateTime.Now.AddMinutes(5));
         Assert.DoesNotContain(key, listed.GetRawText());
         Assert.Equal(JsonValueKind.Null, listed.GetProperty("revokedTime").ValueKind);
     }
@@ -102,7 +103,11 @@ public class ApiKeysApiTests(TokenUsageApiFixture fixture) : IClassFixture<Token
         Assert.Equal("RevokedTime", rows[1].ActionDesc);
         var key = created.GetProperty("key").GetString()!;
         var hash = await connection.QuerySingleAsync<string>("SELECT KeyHash FROM ApiKey WHERE pkid = @pkid", new { pkid });
-        Assert.All(rows, r => Assert.True(r.ActionDesc != key && r.ActionDesc != hash));
+        Assert.All(rows, r =>
+        {
+            Assert.DoesNotContain(key, r.ActionDesc);
+            Assert.DoesNotContain(hash, r.ActionDesc);
+        });
         Assert.NotEqual(key, hash);
     }
 }
