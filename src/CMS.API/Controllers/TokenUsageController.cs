@@ -25,11 +25,16 @@ public class TokenUsageController(ITokenUsageRepository repository) : Controller
         var today = TaipeiTime.Today;
         for (var i = 0; i < report.Entries.Count; i++)
         {
-            var date = report.Entries[i].Date!.Value;
+            if (report.Entries[i] is not { } entry)
+            {
+                ModelState.AddModelError($"Entries[{i}]", "Entry is missing.");
+                continue;
+            }
+            var date = entry.Date!.Value;
             if (date > today)
                 ModelState.AddModelError($"Entries[{i}].Date", "Date is later than today in Taipei.");
-            // Case-insensitive, like the database's unique index.
-            if (!seen.Add((date, report.Entries[i].Model.ToUpperInvariant())))
+            // Ignores case and trailing spaces, as the database's unique index does.
+            if (!seen.Add((date, entry.Model.TrimEnd().ToUpperInvariant())))
                 ModelState.AddModelError($"Entries[{i}]", "Duplicate date and model.");
         }
         if (!ModelState.IsValid) return ValidationProblem(ModelState);

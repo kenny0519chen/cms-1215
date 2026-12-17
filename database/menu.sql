@@ -38,7 +38,7 @@ CREATE TABLE [dbo].[MenuItemRole](
 )
 GO
 /* Seed: the menu that used to be hard-coded in the frontend. IsPublic = visible to every signed-in user. */
-DECLARE @admin int, @course int, @home int;
+DECLARE @admin int, @course int, @home int, @report int;
 
 INSERT INTO MenuGroup (LabelZh, LabelEn, Icon, SortOrder) VALUES (N'系統管理', N'Admin', 'pi pi-shield', 1);
 SET @admin = SCOPE_IDENTITY();
@@ -46,6 +46,8 @@ INSERT INTO MenuGroup (LabelZh, LabelEn, Icon, SortOrder) VALUES (N'課程管理
 SET @course = SCOPE_IDENTITY();
 INSERT INTO MenuGroup (LabelZh, LabelEn, Icon, SortOrder) VALUES (N'首頁', N'Home', 'pi pi-home', 3);
 SET @home = SCOPE_IDENTITY();
+INSERT INTO MenuGroup (LabelZh, LabelEn, Icon, SortOrder) VALUES (N'報表', N'Report', 'pi pi-chart-bar', 4);
+SET @report = SCOPE_IDENTITY();
 
 INSERT INTO MenuItem (MenuGroupId, LabelZh, LabelEn, Route, Icon, SortOrder, IsPublic) VALUES
 	(@admin, N'角色', N'AppRole', '/app-roles', 'pi pi-id-card', 1, 0),
@@ -56,5 +58,6 @@ INSERT INTO MenuItem (MenuGroupId, LabelZh, LabelEn, Route, Icon, SortOrder, IsP
 	(@course, N'課程群組', N'Course Group', '/course-groups', 'pi pi-sitemap', 2, 1),
 	(@course, N'課程', N'Course', '/courses', 'pi pi-graduation-cap', 3, 1),
 	(@home, N'上稿作業', N'FeaturedPromoItem', '/featured-promo-items', 'pi pi-megaphone', 1, 1),
-	(@admin, N'選單授權', N'Menu Permission', '/menu-permissions', 'pi pi-lock', 5, 0);
+	(@admin, N'選單授權', N'Menu Permission', '/menu-permissions', 'pi pi-lock', 5, 0),
+	(@report, N'Token 用量', N'Token Usage', '/token-usage', 'pi pi-chart-line', 1, 1);
 GO

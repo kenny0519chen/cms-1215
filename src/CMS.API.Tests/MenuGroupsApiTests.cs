@@ -16,7 +16,7 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
     public async Task InitializeAsync()
     {
         await using var connection = fixture.CreateConnection();
-        await connection.ExecuteAsync("DELETE FROM MenuGroup WHERE pkid > 3; DELETE FROM RowAudit;");
+        await connection.ExecuteAsync("DELETE FROM MenuGroup WHERE pkid > 4; DELETE FROM RowAudit;");
     }
 
     public Task DisposeAsync() => Task.CompletedTask;
@@ -32,7 +32,7 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
 
         var tree = await GetTree();
 
-        Assert.Equal(["Empty", "Admin", "Course", "Home"], tree.Select(g => g.LabelEn));
+        Assert.Equal(["Empty", "Admin", "Course", "Home", "Report"], tree.Select(g => g.LabelEn));
         Assert.Empty(tree[0].Items);
         Assert.Equal(["/app-roles", "/app-users", "/publish-statuses", "/menus", "/menu-permissions"], tree[1].Items.Select(i => i.Route));
     }
@@ -79,7 +79,7 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
         var first = await Create("Reports", "Reports");
         var second = await Create("工具", "Tools");
 
-        Assert.Equal(["Admin", "Course", "Home", "Reports", "Tools"], (await GetTree()).Select(g => g.LabelEn));
+        Assert.Equal(["Admin", "Course", "Home", "Report", "Reports", "Tools"], (await GetTree()).Select(g => g.LabelEn));
         var read = (await _client.GetFromJsonAsync<MenuGroup>($"{Url}/{second.Pkid}"))!;
         Assert.Equal(("工具", "Tools", "pi pi-box"), (read.LabelZh, read.LabelEn, read.Icon));
         var audit = Assert.Single(await History(first.Pkid));
@@ -98,7 +98,7 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
 
         Assert.Equal(HttpStatusCode.BadRequest, created.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, updated.StatusCode);
-        Assert.Equal(3, (await GetTree()).Length);
+        Assert.Equal(4, (await GetTree()).Length);
     }
 
     [Fact]
@@ -111,8 +111,8 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var tree = await GetTree();
-        Assert.Equal(["Admin", "Course", "Home", "Stats", "Tools"], tree.Select(g => g.LabelEn));
-        Assert.Equal("pi pi-table", tree[3].Icon);
+        Assert.Equal(["Admin", "Course", "Home", "Report", "Stats", "Tools"], tree.Select(g => g.LabelEn));
+        Assert.Equal("pi pi-table", tree[4].Icon);
         var latest = (await History(group.Pkid))[0];
         Assert.Equal(("Update", "LabelEn,Icon"), (latest.ActionType, latest.ActionDesc));
     }
@@ -125,7 +125,7 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
         var response = await _client.DeleteAsync($"{Url}/{group.Pkid}");
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(["Admin", "Course", "Home"], (await GetTree()).Select(g => g.LabelEn));
+        Assert.Equal(["Admin", "Course", "Home", "Report"], (await GetTree()).Select(g => g.LabelEn));
         Assert.Equal("Delete", (await History(group.Pkid))[0].ActionType);
     }
 
@@ -157,7 +157,7 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
 
         Assert.Equal(HttpStatusCode.NoContent, (await Move(last.Pkid, "up")).StatusCode);
 
-        Assert.Equal(["Admin", "Course", "Home", "Last", "First"], await GroupNames());
+        Assert.Equal(["Admin", "Course", "Home", "Report", "Last", "First"], await GroupNames());
         foreach (var pkid in new[] { first.Pkid, last.Pkid })
         {
             var latest = (await History(pkid))[0];
@@ -166,7 +166,7 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
 
         Assert.Equal(HttpStatusCode.NoContent, (await Move(last.Pkid, "down")).StatusCode);
 
-        Assert.Equal(["Admin", "Course", "Home", "First", "Last"], await GroupNames());
+        Assert.Equal(["Admin", "Course", "Home", "Report", "First", "Last"], await GroupNames());
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public class MenuGroupsApiTests(MenuApiFixture fixture) : IClassFixture<MenuApiF
         Assert.Equal(HttpStatusCode.NoContent, (await Move(1, "up")).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await Move(last.Pkid, "down")).StatusCode);
 
-        Assert.Equal(["Admin", "Course", "Home", "Last"], await GroupNames());
+        Assert.Equal(["Admin", "Course", "Home", "Report", "Last"], await GroupNames());
         Assert.Empty(await History(1));
         Assert.Single(await History(last.Pkid)); // the insert only
     }

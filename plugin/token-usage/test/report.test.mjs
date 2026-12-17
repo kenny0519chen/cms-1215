@@ -241,3 +241,66 @@ for (const mode of ['session-end', 'session-start']) {
     await sleep(300); // Let the background process write its state before the folder is removed.
   });
 }
+
+test('a branch in another project folder still counts copied messages once', async () => {
+  transcript('s1.jsonl', line('m1'));
+  await sleep(50);
+  transcript('../C--dev-repo-worktree/s2.jsonl', line('m1'), line('m2', { input: 7 }));
+
+  await run();
+
+  const bySession = Object.fromEntries(requests.map((r) => [r.body.sessionId, r.body.entries.map(counts)]));
+  assert.deepEqual(bySession.s2, [['2026-03-01', 'claude-sonnet-5-5', 7, 5]]);
+});
+
+test('one session ID in two folders is sent as one session', async () => {
+  transcript('s1.jsonl', line('m1'));
+  transcript('../C--dev-repo-worktree/s1.jsonl', line('m2', { input: 7 }));
+
+  await run();
+
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].body.entries[0].inputTokens, 8);
+});
+
+test('a usage record without its cache counts is an unrecognised format', async () => {
+  transcript('s1.jsonl', line('m1', { usage: { input_tokens: 1, output_tokens: 1 } }));
+
+  await run();
+
+  assert.equal(requests.length, 0);
+  assert.match(errorLog(), /s1.*format/i);
+});
+
+test('accepts an scp-style remote without a user name', async () => {
+  transcript('s1.jsonl', line('m1', { cwd: gitRepo('alias', 'gh:kenny0519chen/aliased.git') }));
+
+  await run();
+
+  assert.equal(requests[0].body.project, 'kenny0519chen/aliased');
+});
+
+test('a removed folder that was not a worktree is not attributed to the repository around it', async () => {
+  transcript('s1.jsonl', line('m1', { cwd: join(repo, 'experiment-since-deleted') }));
+
+  await run();
+
+  assert.equal(requests.length, 0);
+});
+
+test('a git failure that is not just "no repository" is logged', async () => {
+  transcript('s1.jsonl', line('m1'));
+
+  await run('sync', { PATH: '', Path: '' });
+
+  assert.equal(requests.length, 0);
+  assert.match(errorLog(), /git/i);
+});
+
+test('two syncs at once send a session once', async () => {
+  transcript('s1.jsonl', line('m1'));
+
+  await Promise.all([run(), run()]);
+
+  assert.equal(requests.length, 1);
+});

@@ -35,7 +35,7 @@ The frontend's API URL comes from `src/environments/`; there is no dev proxy.
 
 ## Token usage
 
-- `database/usage.sql` creates `ApiKey`, `TokenUsageSession`, `TokenUsageDaily` and `ModelPrice`, seeds prices and adds the `/token-usage` menu item (group 報表). Safe to run again; run it by hand after `auth.sql` and `menu.sql`.
+- `database/usage.sql` creates `ApiKey`, `TokenUsageSession`, `TokenUsageDaily` and `ModelPrice`, seeds prices and, on a database whose menu tables were seeded before `/token-usage` was in `menu.sql`, adds that menu item (group 報表). Safe to run again; run it by hand after `auth.sql` and `menu.sql`.
 - Developers report through the Claude Code plugin in `plugin/token-usage` (see its README).
 - Cost is computed at query time from `ModelPrice` (latest `EffectiveDate` on or before the usage date, exact model ID). Maintain prices by SQL. Haiku 5.5 has a higher price above a 100K-token prompt that the table cannot express.
 - An Admin can revoke anyone's key with `DELETE /api/api-keys/{pkid}`; there is no screen for it yet.

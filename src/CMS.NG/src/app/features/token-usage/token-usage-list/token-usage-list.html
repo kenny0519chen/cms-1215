@@ -87,7 +87,7 @@
     </div>
     <div class="field">
       <label for="model">模型</label>
-      <p-select inputId="model" formControlName="model" [options]="options().models" appendTo="body" [showClear]="true" placeholder="全部" />
+      <p-select inputId="model" formControlName="model" [options]="options().models" appendTo="body" [filter]="true" [showClear]="true" placeholder="全部" />
     </div>
     <div class="drawer-actions">
       <p-button type="button" label="清除" icon="pi pi-times" severity="secondary" (onClick)="clearFilters()" />

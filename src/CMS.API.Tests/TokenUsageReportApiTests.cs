@@ -110,6 +110,8 @@ public class TokenUsageReportApiTests(TokenUsageApiFixture fixture) : IClassFixt
         { "Entries[1]", [Entry(), Entry("2026-03-02", model: new string('m', 101))] },
         { "Entries[1]", [Entry(), new { date = "2026-03-02", model = "m" }] },
         { "Entries", [] },
+        { "Entries[1]", [Entry(), null!] },
+        { "Entries[1]", [Entry(), Entry(model: "claude-sonnet-5-5 ")] },
     };
 
     [Theory]
