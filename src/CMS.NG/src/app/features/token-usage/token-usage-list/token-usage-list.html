@@ -78,16 +78,16 @@
     @if (isAdmin()) {
       <div class="field">
         <label for="userId">使用者</label>
-        <p-select inputId="userId" formControlName="userId" [options]="options().users" optionLabel="userName" optionValue="userId" appendTo="body" [filter]="true" [showClear]="true" placeholder="全部" />
+        <p-select inputId="userId" formControlName="userId" [options]="userOptions()" optionLabel="label" optionValue="value" [virtualScroll]="userOptions().length >= 100" [virtualScrollItemSize]="43" appendTo="body" [filter]="true" [showClear]="true" placeholder="全部" />
       </div>
     }
     <div class="field">
       <label for="project">專案</label>
-      <p-select inputId="project" formControlName="project" [options]="options().projects" appendTo="body" [filter]="true" [showClear]="true" placeholder="全部" />
+      <p-select inputId="project" formControlName="project" [options]="projectOptions()" optionLabel="label" optionValue="value" [virtualScroll]="projectOptions().length >= 100" [virtualScrollItemSize]="43" appendTo="body" [filter]="true" [showClear]="true" placeholder="全部" />
     </div>
     <div class="field">
       <label for="model">模型</label>
-      <p-select inputId="model" formControlName="model" [options]="options().models" appendTo="body" [filter]="true" [showClear]="true" placeholder="全部" />
+      <p-select inputId="model" formControlName="model" [options]="modelOptions()" optionLabel="label" optionValue="value" appendTo="body" [filter]="true" [showClear]="true" placeholder="全部" />
     </div>
     <div class="drawer-actions">
       <p-button type="button" label="清除" icon="pi pi-times" severity="secondary" (onClick)="clearFilters()" />

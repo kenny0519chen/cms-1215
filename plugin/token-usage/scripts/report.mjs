@@ -23,18 +23,22 @@ function logError(message) {
   appendFileSync(join(dataDir, 'errors.log'), `${new Date().toISOString()} ${message}\n`);
 }
 
+/**
+ * sessions: by ID, the creation order value first seen and the signature last sent.
+ * projects: by directory, the "owner/repo" last resolved there.
+ */
 function readState() {
+  let saved;
   try {
-    return JSON.parse(readFileSync(stateFile, 'utf8'));
-  } catch {
-    return {};
-  }
+    saved = JSON.parse(readFileSync(stateFile, 'utf8'));
+  } catch {}
+  return { sessions: saved?.sessions ?? {}, projects: saved?.projects ?? {} };
 }
 
-function markSent(sessionId, signature) {
+function writeState(state) {
   mkdirSync(dataDir, { recursive: true });
   const temp = `${stateFile}.${process.pid}`;
-  writeFileSync(temp, JSON.stringify({ ...readState(), [sessionId]: signature }));
+  writeFileSync(temp, JSON.stringify(state));
   renameSync(temp, stateFile);
 }
 
@@ -51,8 +55,8 @@ function jsonlFiles(dir) {
 }
 
 /**
- * Every local session, oldest first: the main transcript and its subagents'. A branch can land in another project
- * folder, and one ID can exist in two, so the folders are read as a whole.
+ * Every local session: the main transcript and its subagents'. A branch can land in another project folder, and one
+ * ID can exist in two, so the folders are read as a whole.
  */
 function allSessions() {
   const projects = join(configDir, 'projects');
@@ -73,12 +77,10 @@ function allSessions() {
       session.files.push(main, ...jsonlFiles(join(dir, id, 'subagents')));
     }
   }
-  return [...sessions.values()]
-    .map((session) => {
-      const stats = [...session.files].sort().map((file) => statSync(file));
-      return { ...session, signature: [VERSION, ...stats.map((s) => `${s.size}:${Math.floor(s.mtimeMs)}`)].join('|') };
-    })
-    .sort((a, b) => a.created - b.created || a.id.localeCompare(b.id));
+  return [...sessions.values()].map((session) => {
+    const stats = [...session.files].sort().map((file) => statSync(file));
+    return { ...session, signature: [VERSION, ...stats.map((s) => `${s.size}:${Math.floor(s.mtimeMs)}`)].join('|') };
+  });
 }
 
 function records(file) {
@@ -150,9 +152,8 @@ function git(cwd, ...args) {
   return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }).trim();
 }
 
-/** "owner/repo" of the directory's git remote if its owner is allowed, else null. */
-function project(cwd, owners) {
-  if (!cwd) return null;
+/** "owner/repo" of the git remote of an existing directory, or of the repository of a removed worktree, else null. */
+function resolve(cwd) {
   // A removed worktree still belongs to its repository. Any other removed folder may have been a repository of
   // its own, so it is not attributed to whatever surrounds it.
   if (!existsSync(cwd)) cwd = /^(.*?)[\\/]\.claude[\\/]worktrees[\\/]/.exec(cwd)?.[1];
@@ -168,8 +169,24 @@ function project(cwd, owners) {
   }
   // scheme://host/owner/repo or [user@]host:owner/repo. A host has two characters or more, unlike a drive letter.
   const match = /^(?:[a-z+]+:\/\/[^/]+\/(?:.*\/)?|(?:[^/\\@]+@)?[^/\\:@]{2,}:(?!\/\/)(?:.*\/)?)([^/]+)\/([^/]+?)(?:\.git)?\/?$/i.exec(remote);
-  if (!match || !owners.includes(match[1].toLowerCase())) return null;
-  return `${match[1]}/${match[2]}`;
+  return match ? `${match[1]}/${match[2]}` : null;
+}
+
+/**
+ * The directory's "owner/repo" if its owner is allowed, else null. What was resolved is remembered, for when the
+ * directory is gone, such as a removed worktree kept outside `.claude/worktrees/`.
+ */
+function project(cwd, owners, state) {
+  if (!cwd) return null;
+  let name = existsSync(cwd) ? null : state.projects[cwd];
+  if (!name) {
+    name = resolve(cwd);
+    if (name && name !== state.projects[cwd]) {
+      state.projects[cwd] = name;
+      writeState(state);
+    }
+  }
+  return name && owners.includes(name.split('/')[0].toLowerCase()) ? name : null;
 }
 
 function endpoint(base) {
@@ -216,21 +233,27 @@ async function sync(all) {
 }
 
 async function send(url, key, owners, all) {
-  const state = all ? {} : readState();
+  const state = readState();
   let sent = 0;
   let failed = 0;
   let unanswered = 0;
 
   const sessions = allSessions();
-  const last = sessions.findLastIndex((s) => state[s.id] !== s.signature);
+  // Oldest first, by the value seen the first time: without a creation time it is the last change, which moves.
+  for (const session of sessions) session.created = (state.sessions[session.id] ??= { created: session.created }).created;
+  sessions.sort((a, b) => a.created - b.created || a.id.localeCompare(b.id));
+  writeState(state);
+
+  const unchanged = (s) => !all && state.sessions[s.id].signature === s.signature;
+  const last = sessions.findLastIndex((s) => !unchanged(s));
   const counted = new Set(); // Message IDs of older sessions: a branch copies them.
   for (const session of sessions.slice(0, last + 1)) {
     const { messages, cwd, error } = parse(session);
     const own = [...messages].filter(([id]) => !counted.has(id)).map(([, usage]) => usage);
     for (const id of messages.keys()) counted.add(id);
-    if (state[session.id] === session.signature) continue;
+    if (unchanged(session)) continue;
 
-    const name = project(cwd, owners);
+    const name = project(cwd, owners, state);
     if (!name) continue;
     if (error) {
       logError(`session ${session.id}: ${error.message}`);
@@ -259,7 +282,8 @@ async function send(url, key, owners, all) {
     }
     unanswered = 0;
     if (response.ok) {
-      markSent(session.id, session.signature);
+      state.sessions[session.id].signature = session.signature;
+      writeState(state);
       sent++;
     } else {
       logError(`session ${session.id}: the CMS answered ${response.status}`);

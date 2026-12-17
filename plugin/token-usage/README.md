@@ -27,7 +27,7 @@ From a clone of this repository, upload every local session again (safe to repea
 node plugin/token-usage/scripts/report.mjs backfill
 ```
 
-A session started in a folder that has since been deleted is not reported, unless the folder was a `.claude/worktrees/` worktree.
+A session started in a folder that has since been deleted is reported only if the hook resolved that folder's project while it still existed, or the folder was a `.claude/worktrees/` worktree.
 
 Failures are logged to `~/.claude/cms-token-usage/errors.log`.
 

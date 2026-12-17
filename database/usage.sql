@@ -32,7 +32,7 @@ CREATE TABLE [dbo].[TokenUsageSession](
 	[CacheWrite1hTokens] [bigint] NOT NULL,
 	[CacheReadTokens] [bigint] NOT NULL,
 	[OutputTokens] [bigint] NOT NULL,
-	[ClientVersion] [nvarchar](20) NOT NULL,
+	[HookVersion] [nvarchar](20) NOT NULL,
 	[ReceivedTime] [datetime] NOT NULL,
  CONSTRAINT [PK_TokenUsageSession] PRIMARY KEY CLUSTERED ([pkid] ASC),
  CONSTRAINT [UQ_TokenUsageSession] UNIQUE ([SessionId], [UsageDate], [Model]),

@@ -41,7 +41,7 @@ public class AuthController(IAuthRepository repository) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ProfileResponse>> UpdateProfile(UpdateProfileRequest request, CancellationToken ct)
     {
-        var userId = User.FindFirst("sub")?.Value;
+        var userId = User.UserId();
         if (string.IsNullOrEmpty(userId))
             return Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "請重新登入。");
 
@@ -65,7 +65,7 @@ public class AuthController(IAuthRepository repository) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken ct)
     {
-        var userId = User.FindFirst("sub")?.Value;
+        var userId = User.UserId();
         if (string.IsNullOrEmpty(userId))
             return Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "請重新登入。");
 

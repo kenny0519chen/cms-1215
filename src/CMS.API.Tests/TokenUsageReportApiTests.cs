@@ -55,6 +55,18 @@ public class TokenUsageReportApiTests(TokenUsageApiFixture fixture) : IClassFixt
     }
 
     [Fact]
+    public async Task Report_StoresTheHookVersion()
+    {
+        var dev = await DeveloperAsync();
+        var session = NewSession();
+        await SendAsync(dev, Report(session, Entry()));
+
+        await using var connection = fixture.CreateConnection();
+        Assert.Equal("1.0.0", await connection.QuerySingleAsync<string>(
+            "SELECT HookVersion FROM TokenUsageSession WHERE SessionId = @session", new { session }));
+    }
+
+    [Fact]
     public async Task Resend_ReplacesTheSession_InsteadOfAdding()
     {
         var dev = await DeveloperAsync();

@@ -1,10 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { signIn } from '@core/auth/auth.testing.spec';
 import { environment } from '@env/environment';
 import { MessageService } from 'primeng/api';
+import { Select } from 'primeng/select';
 import { TokenUsageResult } from '../token-usage.model';
 import { TokenUsageList } from './token-usage-list';
 
@@ -77,6 +79,20 @@ describe('TokenUsageList', () => {
     expect(document.body.textContent).toContain('使用者');
     expect(component.isAdmin()).toBeTrue();
     expect(element).toBeTruthy();
+  });
+
+  it('virtual scrolls the user and project lists once they reach 100 items', () => {
+    const { fixture, component } = setup(['Admin']);
+    const names = Array.from({ length: 100 }, (_, i) => `n${i}`);
+
+    component.options.set({ users: names.map((n) => ({ userId: n, userName: n })), projects: names, models: ['m'] });
+    component.openFilters();
+    fixture.detectChanges();
+
+    const selects = fixture.debugElement.queryAll(By.directive(Select)).map((e) => e.componentInstance as Select);
+    const scrolls = Object.fromEntries(selects.map((s) => [s.inputId, !!s.virtualScroll]));
+    expect(scrolls).toEqual(jasmine.objectContaining({ userId: true, project: true, model: false }));
+    expect(component.projectOptions()[0]).toEqual({ value: 'n0', label: 'n0' });
   });
 
   it('sends the chosen filters and remembers them', () => {

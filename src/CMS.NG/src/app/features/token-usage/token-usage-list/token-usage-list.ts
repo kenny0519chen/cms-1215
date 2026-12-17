@@ -49,6 +49,9 @@ export class TokenUsageList implements OnInit {
   readonly options = signal<TokenUsageFilters>({ users: [], projects: [], models: [] });
   readonly loading = signal(false);
   readonly drawerVisible = signal(false);
+  readonly userOptions = computed(() => this.options().users.map((u) => ({ value: u.userId, label: u.userName })));
+  readonly projectOptions = computed(() => this.options().projects.map((p) => ({ value: p, label: p })));
+  readonly modelOptions = computed(() => this.options().models.map((m) => ({ value: m, label: m })));
   readonly filters = signal(readSession(FILTERS_KEY, currentTaipeiMonth()));
 
   readonly sort = readSession(SORT_KEY, { sortField: 'date', sortOrder: -1 });

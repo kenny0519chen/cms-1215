@@ -10,8 +10,6 @@ namespace CMS.API.Controllers;
 [Route("api/token-usage")]
 public class TokenUsageController(ITokenUsageRepository repository) : ControllerBase
 {
-    private string UserId => User.FindFirst("sub")?.Value ?? "";
-
     /// <summary>Upload from the hook. The user is the key's owner, never anything in the body.</summary>
     [Authorize(AuthenticationSchemes = ApiKeyAuthenticationHandler.SchemeName)]
     [HttpPost("report")]
@@ -39,13 +37,13 @@ public class TokenUsageController(ITokenUsageRepository repository) : Controller
         }
         if (!ModelState.IsValid) return ValidationProblem(ModelState);
 
-        return await repository.SaveReportAsync(UserId, report, ct)
+        return await repository.SaveReportAsync(User.UserId(), report, ct)
             ? NoContent()
             : Problem(statusCode: StatusCodes.Status409Conflict, detail: "此 session 屬於另一位使用者。");
     }
 
     /// <summary>Visibility is decided here: everyone but an Admin is limited to their own rows.</summary>
-    private string? OnlyUserId => User.IsInRole("Admin") ? null : UserId;
+    private string? OnlyUserId => User.IsInRole("Admin") ? null : User.UserId();
 
     [HttpPost("query")]
     public async Task<ActionResult<TokenUsageResult>> Query(TokenUsageQuery query, CancellationToken ct) =>

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'report.mjs');
@@ -301,6 +301,74 @@ test('two syncs at once send a session once', async () => {
   transcript('s1.jsonl', line('m1'));
 
   await Promise.all([run(), run()]);
+
+  assert.equal(requests.length, 1);
+});
+
+/** Makes the hook see a filesystem that records no creation time. */
+function withoutBirthtime() {
+  const preload = join(root, 'no-birthtime.mjs');
+  writeFileSync(
+    preload,
+    `import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+const { statSync } = fs;
+fs.statSync = (...args) => {
+  const stat = statSync(...args);
+  if (stat) stat.birthtimeMs = 0;
+  return stat;
+};
+syncBuiltinESMExports();
+`,
+  );
+  return { NODE_OPTIONS: `--import=${pathToFileURL(preload).href}` };
+}
+
+test('without creation times, resuming an original after branching keeps its usage', async () => {
+  const env = withoutBirthtime();
+  const original = transcript('z-original.jsonl', line('m1'));
+  await sleep(50);
+  transcript('a-branch.jsonl', line('m1'), line('m2', { input: 7 }));
+  await run('sync', env);
+  await sleep(50);
+  appendFileSync(original, line('m3', { input: 100 }) + '\n');
+
+  await run('sync', env);
+  await run('backfill', env);
+
+  const inputs = requests.map((r) => [r.body.sessionId, r.body.entries[0].inputTokens]);
+  assert.deepEqual(inputs, [
+    ['z-original', 1],
+    ['a-branch', 7],
+    ['z-original', 101],
+    ['z-original', 101],
+    ['a-branch', 7],
+  ]);
+});
+
+test('a session whose folder is removed before it is sent keeps the project seen there', async () => {
+  const worktree = gitRepo('elsewhere', 'https://github.com/kenny0519chen/worked.git');
+  transcript('s1.jsonl', line('m1', { cwd: worktree }));
+  status = 500;
+  await run();
+  rmSync(worktree, { recursive: true, force: true });
+  status = 204;
+
+  await run();
+
+  assert.equal(requests.length, 2);
+  assert.equal(requests[1].body.project, 'kenny0519chen/worked');
+});
+
+test('the allow-list still applies to a remembered project', async () => {
+  const folder = gitRepo('acme', 'https://github.com/acme/app.git');
+  transcript('s1.jsonl', line('m1', { cwd: folder }));
+  status = 500;
+  await run('sync', { CMS_USAGE_OWNERS: 'acme' });
+  rmSync(folder, { recursive: true, force: true });
+  status = 204;
+
+  await run();
 
   assert.equal(requests.length, 1);
 });

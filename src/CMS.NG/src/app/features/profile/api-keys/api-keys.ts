@@ -1,22 +1,14 @@
 import { DatePipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { showHttpError } from '@core/utils/http-error.util';
 import { escapeHtml } from '@core/utils/html.util';
-import { environment } from '@env/environment';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
-
-export interface ApiKey {
-  pkid: number;
-  name: string;
-  createdTime: string;
-  lastUsedTime: string | null;
-  revokedTime: string | null;
-}
+import { ApiKey } from './api-key.model';
+import { ApiKeyService } from './api-key.service';
 
 /** The signed-in user's keys for the Claude Code usage hook. A key's text is only ever shown when it is created. */
 @Component({
@@ -26,10 +18,9 @@ export interface ApiKey {
   styleUrl: './api-keys.scss',
 })
 export class ApiKeys implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly service = inject(ApiKeyService);
   private readonly messages = inject(MessageService);
   private readonly confirmation = inject(ConfirmationService);
-  private readonly url = `${environment.apiUrl}/api-keys`;
 
   readonly keys = signal<ApiKey[]>([]);
   readonly newKey = signal<string | null>(null);
@@ -49,7 +40,7 @@ export class ApiKeys implements OnInit {
     if (this.name.invalid || this.creating()) return;
 
     this.creating.set(true);
-    this.http.post<{ key: string }>(this.url, { name: this.name.value.trim() }).subscribe({
+    this.service.create(this.name.value.trim()).subscribe({
       next: ({ key }) => {
         this.creating.set(false);
         this.newKey.set(key);
@@ -77,7 +68,7 @@ export class ApiKeys implements OnInit {
   }
 
   private revoke(key: ApiKey): void {
-    this.http.delete(`${this.url}/${key.pkid}`).subscribe({
+    this.service.revoke(key.pkid).subscribe({
       next: () => {
         this.messages.add({ severity: 'success', summary: '已撤銷', detail: key.name });
         this.load();
@@ -87,7 +78,7 @@ export class ApiKeys implements OnInit {
   }
 
   private load(): void {
-    this.http.get<ApiKey[]>(this.url).subscribe({
+    this.service.getAll().subscribe({
       next: (keys) => this.keys.set(keys),
       error: (error: unknown) => showHttpError(this.messages, '載入金鑰失敗', error),
     });

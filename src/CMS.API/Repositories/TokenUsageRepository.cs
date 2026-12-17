@@ -37,7 +37,7 @@ public class TokenUsageRepository(IDbConnectionFactory connectionFactory) : ITok
         await connection.ExecuteAsync(Command("DELETE FROM TokenUsageSession WHERE SessionId = @SessionId", session));
         await connection.ExecuteAsync(Command("""
             INSERT INTO TokenUsageSession (SessionId, UsageDate, Model, UserId, Project, InputTokens,
-                CacheWrite5mTokens, CacheWrite1hTokens, CacheReadTokens, OutputTokens, ClientVersion, ReceivedTime)
+                CacheWrite5mTokens, CacheWrite1hTokens, CacheReadTokens, OutputTokens, HookVersion, ReceivedTime)
             VALUES (@SessionId, @Date, @Model, @userId, @Project, @InputTokens,
                 @CacheWrite5mTokens, @CacheWrite1hTokens, @CacheReadTokens, @OutputTokens, @HookVersion, GETDATE())
             """,
