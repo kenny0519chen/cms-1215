@@ -27,3 +27,46 @@ dd {
 figcaption {
   font-weight: 600;
 }
+
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  .print-sheet {
+    display: block;
+    color: #000;
+    overflow-wrap: anywhere;
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.5rem;
+    }
+
+    h2 {
+      margin: 1rem 0 0.25rem;
+      font-size: 1.1rem;
+      break-after: avoid;
+    }
+
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.5rem;
+    }
+
+    .text {
+      margin: 0;
+      white-space: pre-wrap;
+    }
+
+    figure {
+      margin: 1.5rem 0 0;
+      break-inside: avoid;
+
+      img {
+        width: 120px;
+      }
+    }
+  }
+}

@@ -8,6 +8,9 @@
       <i class="pi pi-arrow-left" pButtonIcon></i><span pButtonLabel>返回</span>
     </a>
     @if (course(); as course) {
+      <button pButton type="button" severity="secondary" (click)="savePdf()">
+        <i class="pi pi-file-pdf" pButtonIcon></i><span pButtonLabel>另存 PDF</span>
+      </button>
       <a pButton [routerLink]="['/courses', course.pkid, 'edit']">
         <i class="pi pi-pencil" pButtonIcon></i><span pButtonLabel>編輯</span>
       </a>
@@ -94,4 +97,33 @@
       <dd>{{ course.otherInfo || '—' }}</dd>
     </dl>
   </section>
+}
+
+<!-- Print only, and meant for customers: add public fields only. -->
+@if (course(); as course) {
+  <article class="print-sheet">
+    <h1>{{ course.title }}</h1>
+    @if (course.officialTitle) {
+      <p>{{ course.officialTitle }}</p>
+    }
+    <p class="facts">
+      <span>簡介代碼：{{ course.courseId }}</span>
+      <span>原廠：{{ course.partner.name }}</span>
+      <span>時數：{{ course.hour }}</span>
+      <span>定價：{{ course.listPrice | number: '1.0-0' }}</span>
+      <span>點數：{{ course.learningCredit | number: '1.0-1' }}</span>
+    </p>
+    @for (section of printSections(); track section.heading) {
+      <section>
+        <h2>{{ section.heading }}</h2>
+        <div class="text" [innerHTML]="section.html"></div>
+      </section>
+    }
+    @if (qrImage(); as image) {
+      <figure>
+        <img [src]="image" [alt]="'QR Code ' + course.courseId" />
+        <figcaption>{{ qrUrl() }}</figcaption>
+      </figure>
+    }
+  </article>
 }
