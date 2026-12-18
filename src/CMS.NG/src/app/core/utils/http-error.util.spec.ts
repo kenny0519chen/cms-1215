@@ -25,4 +25,16 @@ describe('showHttpError', () => {
       expect(messages.add).not.toHaveBeenCalled();
     });
   }
+
+  it('does not toast a 401, which signs the user out to Login', () => {
+    showHttpError(messages, '無法載入選單', new HttpErrorResponse({ status: 401, url: 'http://localhost:5000/api/menu' }));
+
+    expect(messages.add).not.toHaveBeenCalled();
+  });
+
+  it('still toasts a 401 from the login call, which the interceptor leaves to the Login page', () => {
+    showHttpError(messages, '登入失敗', new HttpErrorResponse({ status: 401, url: 'http://localhost:5000/api/auth/login' }));
+
+    expect(messages.add).toHaveBeenCalledTimes(1);
+  });
 });

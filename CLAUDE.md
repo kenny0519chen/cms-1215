@@ -28,7 +28,7 @@ Apply to every new feature.
 ### Exception handling
 
 - [ ] Unhandled errors go to `src/CMS.API/Middleware/GlobalExceptionHandler.cs`: full detail logged server-side, generic 500 to the client, never a stack trace or SQL. No per-controller `try/catch` for unexpected errors. Leave 401 / 403 / validation responses as they are.
-- [ ] `authInterceptor` toasts 5xx from the API; a 401 (except from login) signs out to Login. Report other API errors with `showHttpError`, which skips 5xx, or check `isShownGlobally`, so nothing is toasted twice.
+- [ ] `authInterceptor` toasts 5xx from the API; a 401 (except from login) signs out to Login. Report other API errors with `showHttpError`, which skips 5xx and that 401, or check `isShownGlobally`, so nothing is toasted twice.
 
 ## Verify
 

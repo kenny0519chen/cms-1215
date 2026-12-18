@@ -12,12 +12,17 @@ export function httpErrorMessage(error: unknown): string {
   return '發生未預期的錯誤，請稍後再試。';
 }
 
-/** True for 5xx answers, which the auth interceptor already toasts, so callers must not toast them again. */
+/**
+ * True for answers the auth interceptor already handles, so callers must not toast them again: 5xx, which it toasts,
+ * and 401, which signs the user out to Login (a 401 from the login call is a wrong password, left to the Login page).
+ */
 export function isShownGlobally(error: unknown): boolean {
-  return error instanceof HttpErrorResponse && error.status >= 500;
+  if (!(error instanceof HttpErrorResponse)) return false;
+  if (error.status === 401) return !error.url?.toLowerCase().endsWith('/auth/login');
+  return error.status >= 500;
 }
 
-/** Toasts a failed API call, except 5xx, which the auth interceptor already toasted. */
+/** Toasts a failed API call, except those the auth interceptor already handled (see isShownGlobally). */
 export function showHttpError(messages: MessageService, summary: string, error: unknown): void {
   if (isShownGlobally(error)) return;
   messages.add({ severity: 'error', summary, detail: httpErrorMessage(error) });
