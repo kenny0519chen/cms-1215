@@ -221,7 +221,7 @@ Columns, all sortable: 主代碼, 顯示順序, 簡介代碼, 科目代碼, 課�
 
 ### Detail / Form
 
-Detail: read-only card with every field (nav labels; `—` for empty). Form: 主代碼 (disabled, edit only); one control per column, grouped in cards 基本資料 / 上架設定 / 課程內容. `p-select` for the three FKs (CourseGroup clearable), `p-datepicker` for dates (Date ↔ `yyyy-MM-dd`), `p-inputnumber` for numbers (ListPrice 0 decimals, LearningCredit 1 decimal), `p-toggleswitch` for 允許重聽, `textarea` for the long texts. All text trimmed on save, blank optional → null. `forkJoin` loads the three lookups (and the course on edit); saving disabled until all have loaded.
+Detail: read-only card with every field (nav labels; `—` for empty). 另存 PDF prints a separate customer sheet (`.print-sheet`) with public fields only: title, official title, 簡介代碼, 原廠, 時數, 定價, 點數, 課程目標, 適合對象, 先修條件, 課程大綱, 教材, 對應認證或考試, 其他資訊 (empty texts left out; texts stored as HTML are laid out through `textToHtml` and Angular's sanitizer, while the screen shows them as stored) and the QR code with its URL. Offered for any publish status. The browser's own print (Ctrl+P) on this page gives the same customer sheet, never the screen content. Form: 主代碼 (disabled, edit only); one control per column, grouped in cards 基本資料 / 上架設定 / 課程內容. `p-select` for the three FKs (CourseGroup clearable), `p-datepicker` for dates (Date ↔ `yyyy-MM-dd`), `p-inputnumber` for numbers (ListPrice 0 decimals, LearningCredit 1 decimal), `p-toggleswitch` for 允許重聽, `textarea` for the long texts. All text trimmed on save, blank optional → null. `forkJoin` loads the three lookups (and the course on edit); saving disabled until all have loaded.
 
 ### Delete Confirmation Message
 

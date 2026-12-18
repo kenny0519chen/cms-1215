@@ -79,3 +79,24 @@ body {
 a.p-button {
   text-decoration: none;
 }
+
+/* A page with a .print-sheet prints that sheet alone: no menu, top bar or screen content. */
+@media print {
+  body:has(.print-sheet) {
+    background: #fff;
+
+    app-root,
+    main {
+      display: block;
+      padding: 0;
+    }
+
+    /* Everything beside the sheet is hidden, so a block added to the page later cannot print by accident. */
+    :has(> .print-sheet) > :not(.print-sheet),
+    .sidebar,
+    .topbar,
+    p-toast {
+      display: none !important;
+    }
+  }
+}

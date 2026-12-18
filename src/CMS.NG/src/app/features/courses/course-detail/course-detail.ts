@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { isBlankHtml, textToHtml } from '@core/utils/html.util';
 import { httpErrorMessage } from '@core/utils/http-error.util';
 import { RowAuditBadge } from '@core/components/row-audit-badge/row-audit-badge';
 import { ButtonModule } from 'primeng/button';
@@ -31,6 +32,23 @@ export class CourseDetail implements OnInit {
   });
   readonly qrImage = signal<string | null>(null);
 
+  /** The long texts shown on the printed sheet, as HTML because many are stored that way; empty ones are left out. */
+  readonly printSections = computed(() => {
+    const course = this.course();
+    if (!course) return [];
+    return [
+      { heading: '課程目標', text: course.objective },
+      { heading: '適合對象', text: course.target },
+      { heading: '先修條件', text: course.prerequisites },
+      { heading: '課程大綱', text: course.outline },
+      { heading: '教材', text: course.material },
+      { heading: '對應認證或考試', text: course.towardCertOrExam },
+      { heading: '其他資訊', text: course.otherInfo },
+    ]
+      .map(({ heading, text }) => ({ heading, html: textToHtml(text ?? '') }))
+      .filter(({ html }) => !isBlankHtml(html));
+  });
+
   constructor() {
     effect(() => {
       const url = this.qrUrl();
@@ -50,6 +68,16 @@ export class CourseDetail implements OnInit {
     link.href = image;
     link.download = `${course.courseId}.png`;
     link.click();
+  }
+
+  /** Prints the public sheet; the browser's "save as PDF" takes its file name from the page title. */
+  savePdf(): void {
+    const course = this.course();
+    if (!course) return;
+    const title = document.title;
+    window.addEventListener('afterprint', () => (document.title = title), { once: true });
+    document.title = `${course.courseId} ${course.title}`;
+    window.print();
   }
 
   ngOnInit(): void {
